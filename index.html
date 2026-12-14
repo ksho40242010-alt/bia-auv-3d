@@ -713,37 +713,6 @@
         let guard = 0;
         while (islandH(p.x - SHORE_POS.x, lz) > p.y - 1.0 && guard < 60) { p.x -= 1; guard++; }
       }
-      // buoy station cylinder
-      {
-        const dx = p.x - BUOY_POS.x, dz = p.z - BUOY_POS.z;
-        let d = Math.hypot(dx, dz);
-        if (d < 6.4 && p.y > -6.2 && p.y < 7.6) {
-          const ux = d > 0.01 ? dx / d : 1, uz = d > 0.01 ? dz / d : 0;
-          p.x = BUOY_POS.x + ux * 6.4;
-          p.z = BUOY_POS.z + uz * 6.4;
-        }
-      }
-      // fishing vessel hull (oriented box in its local frame)
-      {
-        const rot = boatGroup.rotation.y;
-        const bx = p.x - boatGroup.position.x, bz = p.z - boatGroup.position.z;
-        const th = -rot;
-        let lx = bx * Math.cos(th) + bz * Math.sin(th);
-        let lz = -bx * Math.sin(th) + bz * Math.cos(th);
-        const RX = 2.75, RZ = 5.6;
-        if (Math.abs(lx) < RX && Math.abs(lz) < RZ && p.y > -1.8 && p.y < 4.6) {
-          // push out along the closer face
-          if (RX - Math.abs(lx) < RZ - Math.abs(lz)) {
-            lx = Math.sign(lx || 1) * RX;
-          } else {
-            lz = Math.sign(lz || 1) * RZ;
-          }
-          const wx = lx * Math.cos(rot) + lz * Math.sin(rot);
-          const wz = -lx * Math.sin(rot) + lz * Math.cos(rot);
-          p.x = boatGroup.position.x + wx;
-          p.z = boatGroup.position.z + wz;
-        }
-      }
     }
 
     function mkMesh(geo, mat, x, y, z) {
@@ -3426,8 +3395,8 @@
         rovGroup.position.addScaledVector(rovVelocity, dt);
 
         // Clamp within bay boundaries (Water surface y = -1.2 to seabed y = -19.5)
-        rovGroup.position.x = Math.max(-45, Math.min(20, rovGroup.position.x));
-        rovGroup.position.z = Math.max(-35, Math.min(35, rovGroup.position.z));
+        rovGroup.position.x = Math.max(-136, Math.min(22, rovGroup.position.x));
+        rovGroup.position.z = Math.max(-136, Math.min(136, rovGroup.position.z));
         rovGroup.position.y = Math.max(-18.8, Math.min(-1.2, rovGroup.position.y));
         resolveRovCollisions();
 
