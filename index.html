@@ -3303,17 +3303,19 @@
 
       if (currentMode === 'patrol' || currentMode === 'exploded') {
         if (currentMode === 'patrol') {
-          const patrolAngle = elapsed * 0.35;
-          const targetX = Math.cos(patrolAngle) * 11 + 2;
-          const targetZ = Math.sin(patrolAngle) * 8 - 3;
-          const targetY = -12 + Math.sin(elapsed * 0.8) * 1.8;
-          rovGroup.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), dt * 1.8);
-          resolveRovCollisions();
+          // wide elliptical patrol loop around the whole bay, clear of island / buoy / vessel
+          const patrolAngle = elapsed * 0.11;
+          const pCx = -62, pCz = -18, pRx = 58, pRz = 50;
+          const targetX = pCx + Math.cos(patrolAngle) * pRx;
+          const targetZ = pCz + Math.sin(patrolAngle) * pRz;
+          const targetY = -12.5 + Math.sin(elapsed * 0.5) * 2.2;
+          rovGroup.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), dt * 1.6);
           rovGroup.lookAt(
-            Math.cos(patrolAngle + 0.1) * 11 + 2,
-            targetY,
-            Math.sin(patrolAngle + 0.1) * 8 - 3
+            pCx + Math.cos(patrolAngle + 0.12) * pRx,
+            targetY - 0.6,
+            pCz + Math.sin(patrolAngle + 0.12) * pRz
           );
+          resolveRovCollisions();
         } else {
           displaySpeed = 0.0;
         }
