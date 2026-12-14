@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>基於海底生物跟蹤及聲吶探測器之投放及應用系統 - 3D 互動展示</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #031528;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      color: #e2f1ff;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      touch-action: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-panel {
+      background: rgba(6, 23, 44, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+    .mode-btn {
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .mode-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.75);
+      background: rgba(14, 48, 86, 0.88);
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(2, 132, 199, 0.72));
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .mode-btn.active-alert {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.4), rgba(185, 28, 28, 0.72));
+      border-color: #f87171;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+    }
+    .mode-btn.active-pilot {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(5, 150, 105, 0.72));
+      border-color: #34d399;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.5);
+    }
+    .callout-label {
+      position: absolute;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      z-index: 15;
+    }
+    .callout-label:hover {
+      transform: translate(-50%, -50%) scale(1.05);
+      z-index: 20;
+    }
+    .pilot-pad-btn:active, .pilot-pad-btn.pressed {
+      background: rgba(56, 189, 248, 0.45);
+      border-color: #38bdf8;
+      transform: scale(0.94);
+    }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 4px; }
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+    .alert-pulse { animation: pulseRed 1.4s infinite; }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Container -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D Scene Floating Labels Layer -->
+  <div id="scene-labels-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- 3D Projected Exploded View Callouts Layer -->
+  <div id="callouts-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden hidden"></div>
+
+  <!-- Responsive Top HUD Container -->
+  <div class="fixed top-0 inset-x-0 z-20 p-2 sm:p-3 pt-[max(0.5rem,env(safe-area-inset-top))] flex flex-col md:flex-row md:items-start md:justify-between gap-1.5 sm:gap-2 pointer-events-none">
+    <!-- Project Title Card -->
+    <header class="w-full md:max-w-md pointer-events-auto">
+      <div class="glass-panel rounded-xl px-3 py-2 sm:px-4 sm:py-2.5">
+        <div class="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1">
+          <span data-i18n="sdg14" class="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-full bg-sky-500/25 text-sky-300 border border-sky-400/40 whitespace-nowrap">UN SDG 14 海洋保育</span>
+          <span data-i18n="sdg9" class="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider rounded-full bg-indigo-500/25 text-indigo-300 border border-indigo-400/40 whitespace-nowrap">SDG 9 創新基建</span>
+          <span id="status-pill" class="ml-auto flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-400 whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>系統運行中
+          </span>
+        </div>
+        <h1 data-i18n="title" class="text-xs sm:text-base font-bold text-white leading-snug truncate sm:whitespace-normal">
+          基於海底生物跟蹤及聲吶探測器之投放及應用系統
+        </h1>
+        <p data-i18n="subtitle" class="text-[10px] sm:text-[11px] text-sky-200/80 mt-0.5 truncate sm:whitespace-normal">
+          勞校中學 · 三層智能海洋監測架構 (3–12 海里禁漁區 · 雙聲吶 AUV)
+        </p>
+      </div>
+    </header>
+
+    <!-- Camera Presets, Language Switcher & Panel Toggles -->
+    <div class="w-full md:w-auto flex items-center justify-between md:justify-end gap-1 sm:gap-1.5 pointer-events-auto overflow-x-auto no-scrollbar">
+      <!-- Bilingual Toggle -->
+      <div class="glass-panel rounded-xl p-1 flex items-center gap-0.5 border-sky-400/40 shrink-0">
+        <button onclick="setLanguage('zh')" id="lang-zh" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-sky-500 text-white shadow transition touch-manipulation">中文</button>
+        <button onclick="setLanguage('en')" id="lang-en" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-sky-200 hover:text-white transition touch-manipulation">EN</button>
+      </div>
+
+      <!-- Camera Presets -->
+      <div class="glass-panel rounded-xl p-1 sm:p-1.5 flex items-center gap-0.5 sm:gap-1 shrink-0">
+        <button onclick="setCameraPreset('overview')" id="cam-overview" data-i18n="camOverview" class="cam-btn px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium bg-sky-500/30 text-white border border-sky-400/50 hover:bg-sky-500/40 transition whitespace-nowrap touch-manipulation">全景架構</button>
+        <button onclick="setCameraPreset('rov')" id="cam-rov" data-i18n="camRov" class="cam-btn px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-sky-200 hover:bg-white/10 transition whitespace-nowrap touch-manipulation">追尾 AUV</button>
+        <button onclick="setCameraPreset('buoy')" id="cam-buoy" data-i18n="camBuoy" class="cam-btn px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-sky-200 hover:bg-white/10 transition whitespace-nowrap touch-manipulation">浮標換電站</button>
+        <button onclick="setCameraPreset('shore')" id="cam-shore" data-i18n="camShore" class="cam-btn px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-sky-200 hover:bg-white/10 transition whitespace-nowrap touch-manipulation">岸基終端</button>
+      </div>
+
+      <!-- 3D Labels & Telemetry Drawer Toggles -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button onclick="toggleSceneLabels()" id="btn-toggle-labels" class="glass-panel rounded-xl px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-cyan-300 hover:text-white hover:border-sky-400 transition flex items-center gap-1 touch-manipulation" title="Toggle 3D Labels">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <span data-i18n="btnLabels" class="hidden sm:inline">3D 標籤</span>
+        </button>
+
+        <button onclick="toggleTelemetry()" id="btn-toggle-telemetry" class="glass-panel rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-sky-300 hover:text-white hover:border-sky-400 transition flex items-center gap-1 sm:gap-1.5 touch-manipulation">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span data-i18n="btnTelemetry">遙測面板</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsible Live Telemetry Panel (Bottom Sheet on Mobile, Right Floating Card on Desktop) -->
+  <aside id="telemetry-panel" class="fixed inset-x-2 bottom-[82px] sm:bottom-[92px] md:inset-x-auto md:bottom-auto md:top-20 md:right-3 z-30 md:z-20 w-auto md:w-80 max-h-[54vh] md:max-h-[calc(100vh-175px)] overflow-y-auto glass-panel rounded-xl p-3 sm:p-3.5 transition-all duration-300 pointer-events-auto">
+    <!-- Mobile Drawer Close Bar -->
+    <div class="flex md:hidden items-center justify-between pb-2 mb-2 border-b border-sky-500/20">
+      <span data-i18n="btnTelemetry" class="text-xs font-bold text-sky-300">遙測面板</span>
+      <button onclick="toggleTelemetry()" class="p-1 rounded-lg bg-slate-800/80 text-sky-300 hover:text-white touch-manipulation" aria-label="Close Telemetry">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Dual-Channel Echogram Canvas -->
+    <div class="mb-2.5">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span><span data-i18n="echogramTitle">雙聲吶即時聲紋圖</span>
+        </span>
+        <span id="sonar-freq" data-i18n="sonarFreq" class="text-[10px] font-mono text-sky-400/80">200 kHz · 雙聲吶</span>
+      </div>
+      <div class="relative rounded-lg overflow-hidden border border-sky-500/30 bg-[#010b19]">
+        <canvas id="echogram-canvas" width="280" height="114" class="w-full h-[96px] sm:h-[110px] block"></canvas>
+        <div data-i18n="echoFront" class="absolute top-1 left-1.5 text-[9px] font-mono text-cyan-300/95 bg-slate-950/70 px-1 rounded">前端聲吶 FRONT</div>
+        <div data-i18n="echoBottom" class="absolute top-[52%] left-1.5 text-[9px] font-mono text-teal-300/95 bg-slate-950/70 px-1 rounded">下端聲吶 BOTTOM</div>
+        <div id="echogram-tag" data-i18n="echogramTag" class="absolute top-1 right-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">
+          CNN 分析中
+        </div>
+      </div>
+    </div>
+
+    <!-- AUV Live Metrics Grid -->
+    <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+      <div class="bg-slate-900/65 rounded-lg p-2 border border-sky-500/20">
+        <div data-i18n="labelDepth" class="text-[9px] text-sky-300/75">水深 Depth</div>
+        <div class="text-xs sm:text-sm font-bold font-mono text-white"><span id="val-depth">24.0</span><span class="text-[10px] font-normal text-sky-400">m</span></div>
+      </div>
+      <div class="bg-slate-900/65 rounded-lg p-2 border border-sky-500/20">
+        <div data-i18n="labelSpeed" class="text-[9px] text-sky-300/75">航速 Speed</div>
+        <div class="text-xs sm:text-sm font-bold font-mono text-cyan-300"><span id="val-speed">2.4</span><span class="text-[10px] font-normal text-sky-400">kn</span></div>
+      </div>
+      <div class="bg-slate-900/65 rounded-lg p-2 border border-sky-500/20">
+        <div data-i18n="labelBattery" class="text-[9px] text-sky-300/75">電量 Batt</div>
+        <div class="flex items-center gap-1">
+          <div class="text-xs sm:text-sm font-bold font-mono text-emerald-400" id="val-battery">88%</div>
+          <div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="bar-battery" class="h-full bg-emerald-400 transition-all duration-300" style="width: 88%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-900/65 rounded-lg p-2 border border-sky-500/20 col-span-3">
+        <div class="flex items-center justify-between">
+          <span data-i18n="labelMission" class="text-[10px] text-sky-300/70">任務狀態 (Mission & Link)</span>
+          <span class="text-[10px] font-mono text-emerald-300">AES-256 · LINK OK</span>
+        </div>
+        <div id="val-mode" class="text-xs font-bold text-cyan-300 mt-0.5">自主巡航與雙聲吶 AI 辨識</div>
+      </div>
+    </div>
+
+    <!-- Real-Time AI Classification Results -->
+    <div class="mb-2.5 bg-slate-900/65 rounded-lg p-2.5 border border-sky-500/20">
+      <div class="text-[11px] font-bold text-sky-200 mb-1.5 flex items-center justify-between">
+        <span data-i18n="aiTitle">AI 聲紋辨識 (NMDC/NOAA)</span>
+        <span id="ai-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">正常監測</span>
+      </div>
+      <div id="ai-results" class="space-y-1.5 text-[11px]"></div>
+    </div>
+
+    <!-- Live System Event Log -->
+    <div>
+      <div data-i18n="logTitle" class="text-[11px] font-bold text-sky-300 mb-1">系統事件日誌 (Event Log)</div>
+      <div id="event-log" class="h-16 sm:h-20 overflow-y-auto bg-slate-950/75 rounded-lg p-2 border border-sky-500/20 font-mono text-[10px] space-y-1 text-sky-100/80"></div>
+    </div>
+  </aside>
+
+  <!-- Alert Banner (Mode 02 or Intruder Proximity) -->
+  <div id="alert-banner" class="fixed top-[102px] sm:top-24 left-1/2 -translate-x-1/2 z-20 w-[94vw] sm:w-auto max-w-2xl hidden pointer-events-none">
+    <div class="bg-red-950/90 border border-red-500 text-red-100 px-3 py-2 sm:px-4 sm:py-2 rounded-xl shadow-lg alert-pulse flex items-center gap-2 sm:gap-2.5 backdrop-blur-md">
+      <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping shrink-0"></span>
+      <div data-i18n="alertBanner" class="text-[11px] sm:text-sm font-bold tracking-wide leading-snug">
+        警告：前端聲吶偵測到不明船隻闖入 3–12 海里禁漁區！已切換「實時人工接管追蹤」並 AES-256 加密回報岸基終端
+      </div>
+    </div>
+  </div>
+
+  <!-- On-Screen Touch / Desktop Pilot Controls HUD (Visible ONLY in Mode 05: Manual Pilot) -->
+  <div id="pilot-hud" class="fixed inset-x-2 sm:inset-x-4 bottom-[78px] sm:bottom-[92px] z-20 hidden pointer-events-none">
+    <div class="max-w-5xl mx-auto flex items-end justify-between gap-2">
+      <!-- Left D-Pad: Surge (Forward/Back) & Yaw (Turn Left/Right) -->
+      <div class="glass-panel rounded-2xl p-2 pointer-events-auto border-emerald-400/40">
+        <div data-i18n="pilotMoveLabel" class="text-[9px] font-mono text-emerald-300 text-center mb-1">航向推進 (W/A/S/D)</div>
+        <div class="grid grid-cols-3 gap-1 w-28 h-28 sm:w-32 sm:h-32">
+          <div></div>
+          <button data-ctrl="forward" class="pilot-pad-btn rounded-xl bg-slate-800/85 border border-sky-400/35 flex items-center justify-center text-white text-base font-bold touch-manipulation">▲</button>
+          <div></div>
+          <button data-ctrl="left" class="pilot-pad-btn rounded-xl bg-slate-800/85 border border-sky-400/35 flex items-center justify-center text-white text-base font-bold touch-manipulation">◀</button>
+          <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-[9px] font-mono text-emerald-300">AUV</div>
+          <button data-ctrl="right" class="pilot-pad-btn rounded-xl bg-slate-800/85 border border-sky-400/35 flex items-center justify-center text-white text-base font-bold touch-manipulation">▶</button>
+          <div></div>
+          <button data-ctrl="backward" class="pilot-pad-btn rounded-xl bg-slate-800/85 border border-sky-400/35 flex items-center justify-center text-white text-base font-bold touch-manipulation">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- Center Pilot Hint Pill (Desktop) -->
+      <div class="hidden md:flex glass-panel rounded-xl px-3.5 py-2 items-center gap-3 text-xs text-emerald-200 border-emerald-400/35">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span data-i18n="pilotKeyboardHint">鍵盤操控：W/S 前進後退 · A/D 轉向 · Space/Shift 上浮下潛 · F 主動聲吶脈衝</span>
+      </div>
+
+      <!-- Right Controls: Ascend / Descend / Active Sonar Ping / Camera Toggle -->
+      <div class="glass-panel rounded-2xl p-2 pointer-events-auto border-emerald-400/40 flex flex-col gap-1.5">
+        <div class="flex gap-1.5">
+          <button onclick="triggerManualSonarPing()" class="pilot-pad-btn flex-1 px-2.5 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/50 text-[10px] sm:text-xs font-bold text-cyan-200 flex items-center justify-center gap-1 touch-manipulation">
+            <span>📡</span><span data-i18n="pilotPing">聲吶脈衝</span>
+          </button>
+          <button onclick="togglePilotCameraMode()" id="btn-pilot-cam" class="pilot-pad-btn px-2.5 py-2 rounded-xl bg-indigo-500/25 border border-indigo-400/50 text-[10px] sm:text-xs font-bold text-indigo-200 whitespace-nowrap touch-manipulation">
+            <span data-i18n="pilotCamChase">追尾視角</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-ctrl="up" class="pilot-pad-btn px-3 py-2.5 sm:py-3 rounded-xl bg-slate-800/85 border border-emerald-400/40 text-xs font-bold text-emerald-300 flex flex-col items-center justify-center touch-manipulation">
+            <span>⬆</span>
+            <span data-i18n="pilotUp" class="text-[10px]">上浮</span>
+          </button>
+          <button data-ctrl="down" class="pilot-pad-btn px-3 py-2.5 sm:py-3 rounded-xl bg-slate-800/85 border border-amber-400/40 text-xs font-bold text-amber-300 flex flex-col items-center justify-center touch-manipulation">
+            <span>⬇</span>
+            <span data-i18n="pilotDown" class="text-[10px]">下潛</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom 5-Mode Scenario Navigation Dock (Horizontally Scrollable on Mobile) -->
+  <nav class="fixed bottom-2 sm:bottom-3 pb-[env(safe-area-inset-bottom)] left-1/2 -translate-x-1/2 z-20 w-[96%] max-w-5xl pointer-events-auto">
+    <div class="glass-panel rounded-2xl p-1.5 sm:p-2 flex md:grid md:grid-cols-5 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+      <button onclick="setScenarioMode('patrol')" id="mode-patrol" class="mode-btn active shrink-0 w-[142px] sm:w-[168px] md:w-auto rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left border border-sky-500/25 touch-manipulation">
+        <div class="text-[9px] sm:text-[10px] font-mono text-cyan-300 mb-0.5">MODE 01 · PATROL</div>
+        <div data-i18n="modePatrol" class="text-[11px] sm:text-xs font-bold text-white leading-tight">自主巡航與雙聲吶辨識</div>
+      </button>
+      <button onclick="setScenarioMode('alert')" id="mode-alert" class="mode-btn shrink-0 w-[142px] sm:w-[168px] md:w-auto rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left border border-sky-500/25 touch-manipulation">
+        <div class="text-[9px] sm:text-[10px] font-mono text-rose-300 mb-0.5">MODE 02 · ALERT</div>
+        <div data-i18n="modeAlert" class="text-[11px] sm:text-xs font-bold text-white leading-tight">非法捕撈偵測與預警</div>
+      </button>
+      <button onclick="setScenarioMode('swap')" id="mode-swap" class="mode-btn shrink-0 w-[142px] sm:w-[168px] md:w-auto rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left border border-sky-500/25 touch-manipulation">
+        <div class="text-[9px] sm:text-[10px] font-mono text-amber-300 mb-0.5">MODE 03 · AUTO SWAP</div>
+        <div data-i18n="modeSwap" class="text-[11px] sm:text-xs font-bold text-white leading-tight">低電量自動換電續航</div>
+      </button>
+      <button onclick="setScenarioMode('exploded')" id="mode-exploded" class="mode-btn shrink-0 w-[142px] sm:w-[168px] md:w-auto rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left border border-sky-500/25 touch-manipulation">
+        <div class="text-[9px] sm:text-[10px] font-mono text-indigo-300 mb-0.5">MODE 04 · X-RAY</div>
+        <div data-i18n="modeExploded" class="text-[11px] sm:text-xs font-bold text-white leading-tight">AUV 雙聲吶結構拆解</div>
+      </button>
+      <button onclick="setScenarioMode('pilot')" id="mode-pilot" class="mode-btn shrink-0 w-[142px] sm:w-[168px] md:w-auto rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 text-left border border-emerald-500/35 touch-manipulation">
+        <div class="text-[9px] sm:text-[10px] font-mono text-emerald-300 mb-0.5">MODE 05 · PILOT</div>
+        <div data-i18n="modePilot" class="text-[11px] sm:text-xs font-bold text-white leading-tight">手動駕駛 AUV 探索</div>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (繁體中文 / ENGLISH)
+    // =========================================================================
+    let currentLang = 'zh';
+    let showSceneLabels = true;
+    let isTelemetryOpen = window.innerWidth >= 768;
+
+    const I18N = {
+      zh: {
+        sdg14: 'UN SDG 14 海洋保育',
+        sdg9: 'SDG 9 創新基建',
+        title: '基於海底生物跟蹤及聲吶探測器之投放及應用系統',
+        subtitle: '勞校中學 · 三層智能海洋監測架構 (3–12 海里禁漁區 · 雙聲吶 AUV)',
+        camOverview: '全景架構',
+        camRov: '追尾 AUV',
+        camBuoy: '浮標換電站',
+        camShore: '岸基終端',
+        btnLabels: '3D 標籤',
+        btnTelemetry: '遙測面板',
+        echogramTitle: '雙聲吶即時聲紋圖',
+        sonarFreq: '200 kHz · 前端+下端雙聲吶',
+        echoFront: '前端聲吶 FRONT',
+        echoBottom: '下端聲吶 BOTTOM',
+        echogramTag: 'CNN 分析中',
+        labelDepth: '水深 Depth',
+        labelSpeed: '航速 Speed',
+        labelBattery: '電量 Batt',
+        labelMission: '任務狀態 (Mission & Link)',
+        aiTitle: 'AI 聲紋辨識 (NMDC/NOAA)',
+        logTitle: '系統事件日誌 (Event Log)',
+        alertBanner: '警告：前端聲吶偵測到不明船隻闖入 3–12 海里禁漁區！已切換「實時人工接管追蹤」並 AES-256 加密回報岸基終端',
+        modePatrol: '自主巡航與雙聲吶辨識',
+        modeAlert: '非法捕撈偵測與預警',
+        modeSwap: '低電量自動換電續航',
+        modeExploded: 'AUV 雙聲吶結構拆解',
+        modePilot: '手動駕駛 AUV 探索',
+        pilotMoveLabel: '航向推進 (W/A/S/D)',
+        pilotKeyboardHint: '鍵盤操控：W/S 前進後退 · A/D 轉向 · Space/Shift 上浮下潛 · F 主動聲吶脈衝',
+        pilotPing: '聲吶脈衝',
+        pilotCamChase: '追尾視角',
+        pilotCamFree: '自由視角',
+        pilotUp: '上浮',
+        pilotDown: '下潛',
+        statusRunning: '系統運行中',
+        statusAlert: '非法船隻警報',
+        statusSwap: '換電續航中',
+        statusExploded: '結構檢視',
+        statusPilot: '手動駕駛中',
+        modeTextPatrol: '自主巡航與雙聲吶 AI 辨識',
+        modeTextAlert: '實時人工接管追蹤 (次作用預警)',
+        modeTextSwap: '低電量自動返航換電',
+        modeTextExploded: 'AUV 雙聲吶與耐壓外殼拆解檢視',
+        modeTextPilot: '手動駕駛模式 · 雙聲吶即時生物鎖定',
+        badgeNormal: '正常監測',
+        badgeAlert: '入侵預警',
+        badgeLocked: '聲吶鎖定',
+        species1: '大黃魚 / 鯡魚群 (前端聲吶)',
+        species2: '底棲魔鬼魚與珊瑚礁 (下端聲吶)',
+        vesselDetected: '不明拖網漁船 (前端聲吶特徵)',
+        vesselStatus: '狀態：已透過浮標基站發送 AES-256 加密預警封包',
+        pilotScanning: '駕駛 AUV 靠近魚群、海龜、魔鬼魚或漁船進行掃描',
+        sceneLabels: {
+          rov: '雙聲吶自主潛航器 (AUV)',
+          buoy: '海面浮標換電站 (USV)',
+          shore: '岸基海洋生態預警中心',
+          boundary: '3–12 海里領海禁漁區邊界',
+          boat: '可疑非法捕魚船隻'
+        },
+        callouts: [
+          { title: '流線耐海水腐蝕低阻外殼', desc: '抗磨損抗衝擊、輕質高剛性，耐 50 米水壓並附檢修蓋' },
+          { title: '高能量密度加壓鋰電池艙', desc: '支援浮標換電站自動升降抽換與循環充電' },
+          { title: '前端平齊嵌入式聲吶與 AI 模組', desc: '前向掃描中上層魚群與非法闖入船隻，即時生成聲紋圖' },
+          { title: '下端平齊嵌入式底視聲吶', desc: '垂直向下探測魔鬼魚、海龜與海底地形，消除盲區' },
+          { title: '氣倉與全向涵道推進系統', desc: '平滑導流開口設計，實現精準浮潛控制與高速追蹤' }
+        ],
+        logs: {
+          init1: '系統初始化完成：雙聲吶 AUV + 海面浮標換電站 + 岸基中心已連線',
+          init2: '前端與下端雙聲吶啟動 (200kHz)，載入 NMDC/NOAA 訓練 CNN 模型',
+          patrol: '切換至 [自主巡航] 模式：同步掃描中上層魚群與底棲生物',
+          alert1: '警報！前端聲吶偵測到不明船隻越過 3–12 海里禁漁區邊緣',
+          alert2: '觸發聲吶次作用：透過浮標發送 AES-256 加密預警封包至岸基終端',
+          swap: 'AUV 電量低於 20%：自動上浮並泊入浮標換電站水下艙更換電池',
+          exploded: '開啟 AUV 3D 結構拆解視圖：展示前端／下端雙聲吶與耐壓外殼',
+          pilot: '進入 [手動駕駛 AUV] 模式：使用畫面按鈕或鍵盤探索海底生態與目標！',
+          ping: '發射高頻主動聲吶脈衝 (200kHz)，更新周圍 3D 聲紋圖特徵'
+        }
+      },
+      en: {
+        sdg14: 'UN SDG 14 Life Below Water',
+        sdg9: 'SDG 9 Innovation',
+        title: 'Underwater Biota Tracking, Sonar Detection & AI System',
+        subtitle: 'Lou Hau High School · 3-Tier Marine Monitoring (3–12 nm · Dual-Sonar AUV)',
+        camOverview: 'Overview',
+        camRov: 'Chase AUV',
+        camBuoy: 'Buoy Station',
+        camShore: 'Shore Center',
+        btnLabels: '3D Labels',
+        btnTelemetry: 'Telemetry',
+        echogramTitle: 'Dual-Sonar Live Echogram',
+        sonarFreq: '200 kHz · Front + Bottom Sonar',
+        echoFront: 'FRONT SONAR',
+        echoBottom: 'BOTTOM SONAR',
+        echogramTag: 'CNN Inference',
+        labelDepth: 'Depth',
+        labelSpeed: 'Speed',
+        labelBattery: 'Battery',
+        labelMission: 'Mission & Encryption Link',
+        aiTitle: 'AI Echogram Classification (NMDC/NOAA)',
+        logTitle: 'System Event Log',
+        alertBanner: 'ALERT: Front sonar detected a suspicious trawler in 3–12 nm No-Fishing Zone! Switched to Manual Takeover & AES-256 Relay',
+        modePatrol: 'Autonomous Cruise & AI Sonar',
+        modeAlert: 'Illegal Fishing Detection & Alert',
+        modeSwap: 'Low-Battery Auto Swapping',
+        modeExploded: 'AUV Dual-Sonar Exploded View',
+        modePilot: 'Manual AUV Pilot Mode',
+        pilotMoveLabel: 'THRUST & YAW (W/A/S/D)',
+        pilotKeyboardHint: 'Controls: W/S Surge · A/D Yaw · Space/Shift Ascend/Descend · F Active Sonar Ping',
+        pilotPing: 'Sonar Ping',
+        pilotCamChase: 'Chase Cam',
+        pilotCamFree: 'Free Orbit',
+        pilotUp: 'Ascend',
+        pilotDown: 'Descend',
+        statusRunning: 'System Online',
+        statusAlert: 'Intrusion Alert',
+        statusSwap: 'Battery Swapping',
+        statusExploded: 'X-Ray View',
+        statusPilot: 'Manual Pilot',
+        modeTextPatrol: 'Autonomous Patrol & Dual-Sonar AI',
+        modeTextAlert: 'Manual Control Takeover (Secondary Sonar)',
+        modeTextSwap: 'Auto-Return & Battery Swapping',
+        modeTextExploded: 'AUV Dual-Sonar & Hull Inspection',
+        modeTextPilot: 'Manual Pilot · Real-Time Biota Target Lock',
+        badgeNormal: 'Monitoring',
+        badgeAlert: 'INTRUSION',
+        badgeLocked: 'TARGET LOCK',
+        species1: 'Yellow Croaker / Herring (Front Sonar)',
+        species2: 'Benthic Manta Ray & Reef (Bottom Sonar)',
+        vesselDetected: 'Suspicious Trawler (Front Acoustic)',
+        vesselStatus: 'Status: AES-256 encrypted alert relayed via Buoy Station',
+        pilotScanning: 'Pilot AUV near fish schools, turtles, rays or vessels to scan',
+        sceneLabels: {
+          rov: 'Dual-Sonar AUV Detector',
+          buoy: 'Surface Buoy Swap Station',
+          shore: 'Shore Marine Warning Center',
+          boundary: '3–12 nm No-Fishing Boundary',
+          boat: 'Suspicious Fishing Vessel'
+        },
+        callouts: [
+          { title: 'Low-Drag Corrosion-Resistant Hull', desc: 'Impact-resistant, 50m pressure-rated shell with maintenance hatch' },
+          { title: 'Pressurized Li-ion Battery Bay', desc: 'Automated lift-swappable waterproof battery housing' },
+          { title: 'Front Flush-Mounted Sonar & AI', desc: 'Forward scanning for fish schools & illegal vessel intrusion' },
+          { title: 'Bottom Flush-Mounted Downward Sonar', desc: 'Downward benthic biota tracking & seafloor profiling' },
+          { title: 'Air Chamber & Ducted Thrusters', desc: 'Smooth flow channels for agile buoyancy & 6-DOF tracking' }
+        ],
+        logs: {
+          init1: 'System online: Dual-Sonar AUV + Buoy Station + Shore Center linked',
+          init2: 'Front & Bottom Sonars active (200kHz); NMDC/NOAA CNN model loaded',
+          patrol: 'Mode [Autonomous Patrol]: Front & Bottom sonars scanning biota',
+          alert1: 'ALERT! Front sonar detected suspicious trawler crossing 3–12 nm line',
+          alert2: 'Secondary sonar triggered: AES-256 encrypted alert relayed to Shore',
+          swap: 'Battery < 20%: AUV ascending to dock at Surface Buoy Station',
+          exploded: 'Exploded View active: Inspecting Front/Bottom Sonars & hull',
+          pilot: 'Entered [Manual Pilot Mode]: Use touch pads or WASD/Arrows to explore!',
+          ping: 'Emitted high-frequency active sonar pulse (200kHz)'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. GLOBAL THREE.JS STATE & SCENE OBJECTS
+    // =========================================================================
+    let scene, camera, renderer, controls, clock;
+    let waterGeo, rovGroup, rovParts = {}, buoyGroup, shoreGroup, boatGroup;
+    let buoyBatterySlots = [], swapElevator, seagulls = [], navBuoys = [], distantShip;
+    let fishSchools = [], seaTurtles = [], mantaRays = [], jellyfishes = [], kelpBlades = [];
+    let dataPackets = [], dataCurve, dataLine, dataLineMat;
+    let shoreBeaconMat, shoreBeaconLight, shoreRadarDish;
+
+    let currentMode = 'patrol';
+    let cameraPreset = 'overview';
+    let pilotChaseCam = true;
+    let targetCamPos = new THREE.Vector3(24, 18, 42);
+    let targetLookAt = new THREE.Vector3(4, -5, -4);
+    let isCameraLerping = false;
+
+    let explodedFactor = 0;
+    let sonarPulseTime = 0;
+    let manualPingBoost = 0;
+    let rovBattery = 88;
+    let alertTimer = 0;
+    let swapTimer = 0;
+    let echoCanvas, echoCtx, echoOffset = 0;
+
+    // Manual Pilot Input State
+    const pilotInput = { forward: false, backward: false, left: false, right: false, up: false, down: false };
+    let rovVelocity = new THREE.Vector3();
+    let rovYawVelocity = 0;
+    let activePilotTarget = null;
+
+    const BOUNDARY_Z = 4;
+    const BUOY_POS = new THREE.Vector3(-18, 0, -6);
+    const SHORE_POS = new THREE.Vector3(42, 0, -24);
+
+    window.onload = function () {
+      initScene();
+      initEnvironment();
+      initSeaDecorations();
+      initBuoyStation();
+      initShoreTerminal();
+      initROV();
+      initMarineBiota();
+      initFishingBoat();
+      initWirelessTransmission();
+      initSceneLabels();
+      initExplodedCallouts();
+      initEchogram();
+      initPilotControls();
+      syncTelemetryVisibility();
+
+      addLog(I18N[currentLang].logs.init1, 'text-emerald-300');
+      addLog(I18N[currentLang].logs.init2, 'text-cyan-300');
+
+      window.addEventListener('resize', onWindowResize);
+      animate();
+    };
+
+    function getPortraitScale() {
+      const aspect = window.innerWidth / window.innerHeight;
+      return aspect < 1 ? Math.min(1.55, Math.max(1.05, 0.88 / aspect)) : 1.0;
+    }
+
+    // =========================================================================
+    // 3. SCENE, CAMERA, RENDERER & LIGHTING
+    // =========================================================================
+    function initScene() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0c2d4d);
+      scene.fog = new THREE.FogExp2(0x0a2540, 0.0068);
+
+      const aspect = window.innerWidth / window.innerHeight;
+      const fov = aspect < 0.75 ? 58 : 48;
+      camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 450);
+      const pScale = getPortraitScale();
+      targetCamPos.set(24 * pScale, 18 * pScale, 42 * pScale);
+      camera.position.copy(targetCamPos);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxDistance = 130;
+      controls.minDistance = 4;
+      controls.target.copy(targetLookAt);
+      controls.addEventListener('start', () => { isCameraLerping = false; });
+
+      clock = new THREE.Clock();
+
+      // Daylight Coastal Sky + Underwater Volumetric Lighting
+      const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x063754, 1.25);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+      sunLight.position.set(35, 65, 30);
+      scene.add(sunLight);
+
+      const underwaterFill = new THREE.PointLight(0x22d3ee, 1.5, 75);
+      underwaterFill.position.set(-4, -9, 2);
+      scene.add(underwaterFill);
+    }
+
+    // =========================================================================
+    // 4. OCEAN SURFACE, VOLUMETRIC GOD RAYS, SEABED & 3-12 NM BOUNDARY
+    // =========================================================================
+    function initEnvironment() {
+      // Dynamic Translucent Ocean Surface
+      waterGeo = new THREE.PlaneGeometry(220, 220, 72, 72);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x0284c7,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.28,
+        roughness: 0.18,
+        metalness: 0.4,
+        transparent: true,
+        opacity: 0.54,
+        side: THREE.DoubleSide
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      scene.add(waterMesh);
+
+      // Subtle Underwater Volumetric God Rays
+      const rayMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.045,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      [[-12, -10, -8], [4, -10, -2], [14, -10, 6], [-6, -10, 8]].forEach(([rx, ry, rz], idx) => {
+        const ray = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 4.8, 22, 16, 1, true), rayMat);
+        ray.position.set(rx, ry, rz);
+        ray.rotation.z = 0.12 + idx * 0.03;
+        scene.add(ray);
+      });
+
+      // Sculpted Seabed Terrain (y = -22)
+      const bedGeo = new THREE.PlaneGeometry(220, 220, 56, 56);
+      bedGeo.rotateX(-Math.PI / 2);
+      const bPos = bedGeo.attributes.position;
+      for (let i = 0; i < bPos.count; i++) {
+        const x = bPos.getX(i);
+        const z = bPos.getZ(i);
+        const ripple = Math.sin(x * 0.45) * 0.18;
+        bPos.setY(i, Math.sin(x * 0.08) * 1.3 + Math.cos(z * 0.08) * 1.3 + ripple);
+      }
+      bedGeo.computeVertexNormals();
+      const bedMat = new THREE.MeshStandardMaterial({ color: 0x0d2b45, roughness: 0.88, metalness: 0.05 });
+      const seabed = new THREE.Mesh(bedGeo, bedMat);
+      seabed.position.y = -22;
+      scene.add(seabed);
+
+      // 3-12 nm Territorial Fishing Ban Boundary Line & Floating Warning Markers
+      const linePts = [new THREE.Vector3(-75, 0.25, BOUNDARY_Z), new THREE.Vector3(24, 0.25, BOUNDARY_Z)];
+      const boundaryGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+      const boundaryMat = new THREE.LineDashedMaterial({ color: 0xf59e0b, dashSize: 2.2, gapSize: 1.2 });
+      const boundaryLine = new THREE.Line(boundaryGeo, boundaryMat);
+      boundaryLine.computeLineDistances();
+      scene.add(boundaryLine);
+
+      const markerMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.5 });
+      [-42, -20, 0, 18].forEach(mx => {
+        const marker = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.3, 12), markerMat);
+        marker.position.set(mx, 0.4, BOUNDARY_Z);
+        scene.add(marker);
+      });
+    }
+
+    // =========================================================================
+    // 5. SEA SURFACE DECORATIONS (CHANNEL BUOYS, SEAGULLS, DISTANT SHIP)
+    // =========================================================================
+    function initSeaDecorations() {
+      // Lateral Channel Buoys (Port Red & Starboard Green)
+      navBuoys = [];
+      const buoyConfigs = [
+        { pos: new THREE.Vector3(-34, 0, 12), color: 0xef4444 },
+        { pos: new THREE.Vector3(10, 0, -18), color: 0x10b981 }
+      ];
+      buoyConfigs.forEach((cfg, idx) => {
+        const g = new THREE.Group();
+        g.position.copy(cfg.pos);
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.75, 1.1, 1.6, 14),
+          new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.4 })
+        );
+        body.position.y = 0.5;
+        g.add(body);
+
+        const cage = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.35, 0.55, 1.5, 8, 1, true),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, wireframe: true })
+        );
+        cage.position.y = 1.9;
+        g.add(cage);
+
+        const lightMat = new THREE.MeshBasicMaterial({ color: cfg.color });
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), lightMat);
+        beacon.position.y = 2.75;
+        g.add(beacon);
+
+        scene.add(g);
+        navBuoys.push({ group: g, lightMat, baseColor: cfg.color, phase: idx * 2.1 });
+      });
+
+      // 4 Animated Seagulls Circling Above Bay & Shore
+      seagulls = [];
+      const gullMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5, side: THREE.DoubleSide });
+      for (let i = 0; i < 4; i++) {
+        const gull = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.65, 6), gullMat);
+        body.rotation.x = Math.PI / 2;
+        gull.add(body);
+
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.22), gullMat);
+        wingL.position.x = -0.38;
+        gull.add(wingL);
+
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.22), gullMat);
+        wingR.position.x = 0.38;
+        gull.add(wingR);
+
+        scene.add(gull);
+        seagulls.push({
+          group: gull,
+          wingL,
+          wingR,
+          radius: 14 + i * 4.5,
+          height: 11 + i * 2.2,
+          speed: 0.28 + i * 0.04,
+          phase: i * 1.57,
+          center: new THREE.Vector3(12, 0, -10)
+        });
+      }
+
+      // Distant Cargo / Coast Guard Patrol Ship on Horizon
+      distantShip = new THREE.Group();
+      distantShip.position.set(-55, 0.3, -68);
+      const dHull = new THREE.Mesh(
+        new THREE.BoxGeometry(14, 2.2, 3.4),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
+      );
+      dHull.position.y = 0.8;
+      distantShip.add(dHull);
+
+      const dBridge = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 2.6, 2.6),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 })
+      );
+      dBridge.position.set(-3.8, 2.8, 0);
+      distantShip.add(dBridge);
+      scene.add(distantShip);
+    }
+
+    // =========================================================================
+    // 6. UPGRADED SEA BUOY BATTERY-SWAP STATION (海面浮標換電站)
+    // =========================================================================
+    function initBuoyStation() {
+      buoyGroup = new THREE.Group();
+      buoyGroup.position.copy(BUOY_POS);
+
+      const yellowMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.25 });
+      const orangeMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.35, metalness: 0.2 });
+      const rubberMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.75 });
+      const solarMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.18, metalness: 0.85 });
+
+      // Hexagonal Main Float Pontoon + Rubber Bumper Ring
+      const mainPontoon = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 3.8, 1.5, 6), yellowMat);
+      mainPontoon.position.y = 0.25;
+      buoyGroup.add(mainPontoon);
+
+      const bumper = new THREE.Mesh(new THREE.TorusGeometry(4.15, 0.35, 10, 24), rubberMat);
+      bumper.rotation.x = Math.PI / 2;
+      bumper.position.y = 0.25;
+      buoyGroup.add(bumper);
+
+      // 3 Outrigger Stabilizer Floats
+      for (let i = 0; i < 3; i++) {
+        const ang = (i * Math.PI * 2) / 3;
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.35, 0.45), steelMat);
+        arm.position.set(Math.cos(ang) * 4.6, 0.45, Math.sin(ang) * 4.6);
+        arm.rotation.y = -ang;
+        buoyGroup.add(arm);
+
+        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.75, 1.2, 14), orangeMat);
+        pod.position.set(Math.cos(ang) * 5.7, 0.15, Math.sin(ang) * 5.7);
+        buoyGroup.add(pod);
+      }
+
+      // Topside Automated Battery Carousel Housing
+      const carouselBase = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.5, 1.1, 12), steelMat);
+      carouselBase.position.y = 1.45;
+      buoyGroup.add(carouselBase);
+
+      // 4 Angled Solar Panel Wings
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2 + Math.PI / 4;
+        const panelGroup = new THREE.Group();
+        panelGroup.rotation.y = ang;
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 1.6), solarMat);
+        panel.position.set(3.0, 2.35, 0);
+        panel.rotation.z = -0.38;
+        panelGroup.add(panel);
+        buoyGroup.add(panelGroup);
+      }
+
+      // Communications Mast, Radar Dome & Blinking Beacon
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 5.2, 12), steelMat);
+      mast.position.y = 4.2;
+      buoyGroup.add(mast);
+
+      const radarDome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.75, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 })
+      );
+      radarDome.position.y = 5.4;
+      buoyGroup.add(radarDome);
+
+      const antennaTip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      antennaTip.position.y = 7.0;
+      buoyGroup.add(antennaTip);
+
+      // Illuminated Underwater Docking Bay + 4 Rechargeable Battery Slots
+      const dockFrame = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.1, 3.1, 4.4, 12, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.5 })
+      );
+      dockFrame.position.y = -2.8;
+      buoyGroup.add(dockFrame);
+
+      // Cyan LED Docking Guide Ring
+      const guideRing = new THREE.Mesh(
+        new THREE.TorusGeometry(2.75, 0.12, 8, 24),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      );
+      guideRing.rotation.x = Math.PI / 2;
+      guideRing.position.y = -4.8;
+      buoyGroup.add(guideRing);
+
+      // Animated Battery Swap Elevator Arm
+      swapElevator = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 3.2, 10), steelMat);
+      swapElevator.position.y = -1.2;
+      buoyGroup.add(swapElevator);
+
+      buoyBatterySlots = [];
+      for (let i = 0; i < 4; i++) {
+        const isCharging = i === 2;
+        const slotMat = new THREE.MeshStandardMaterial({
+          color: isCharging ? 0xf59e0b : 0x10b981,
+          emissive: isCharging ? 0xf59e0b : 0x10b981,
+          emissiveIntensity: 0.65
+        });
+        const slot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.25, 12), slotMat);
+        const angle = (i * Math.PI) / 2 + Math.PI / 4;
+        slot.position.set(Math.cos(angle) * 1.9, -2.2, Math.sin(angle) * 1.9);
+        buoyGroup.add(slot);
+        buoyBatterySlots.push({ mesh: slot, mat: slotMat });
+      }
+
+      // 4 Mooring Chains Anchored to Seafloor
+      const chainMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.6 });
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2;
+        const pts = [
+          new THREE.Vector3(Math.cos(ang) * 3.2, -0.5, Math.sin(ang) * 3.2),
+          new THREE.Vector3(Math.cos(ang) * 7.5, -22, Math.sin(ang) * 7.5)
+        ];
+        const chain = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), chainMat);
+        buoyGroup.add(chain);
+      }
+
+      scene.add(buoyGroup);
+    }
+
+    // =========================================================================
+    // 7. UPGRADED SHORE & COASTAL MONITORING CENTER (岸邊與岸基預警終端)
+    // =========================================================================
+    function initShoreTerminal() {
+      shoreGroup = new THREE.Group();
+      shoreGroup.position.copy(SHORE_POS);
+
+      // 1. Golden Sandy Beach Sloping into the Water
+      const sandMat = new THREE.MeshStandardMaterial({ color: 0xd6b372, roughness: 0.92 });
+      const beach = new THREE.Mesh(new THREE.BoxGeometry(16, 6, 72), sandMat);
+      beach.position.set(-10, -1.8, 0);
+      beach.rotation.z = -0.26;
+      shoreGroup.add(beach);
+
+      // 2. Green Coastal Headland / Cliff
+      const cliffMat = new THREE.MeshStandardMaterial({ color: 0x1e4620, roughness: 0.88 });
+      const cliff = new THREE.Mesh(new THREE.BoxGeometry(36, 30, 72), cliffMat);
+      cliff.position.set(10, -8, 0);
+      shoreGroup.add(cliff);
+
+      // 3. Rocky Breakwater Seawall & Coastal Boulders
+      const boulderMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+      for (let i = 0; i < 18; i++) {
+        const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9 + (i % 3) * 0.45, 0), boulderMat);
+        b.position.set(-13 + (i % 2) * 1.4, 0.3, -28 + i * 3.3);
+        shoreGroup.add(b);
+      }
+
+      // 4. Wooden/Concrete Research Pier Extending into Bay with Warm Lamps
+      const pierDeck = new THREE.Mesh(
+        new THREE.BoxGeometry(14, 0.45, 3.6),
+        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
+      );
+      pierDeck.position.set(-18, 0.9, 10);
+      shoreGroup.add(pierDeck);
+
+      [-24, -19, -14].forEach(px => {
+        [-1.5, 1.5].forEach(pz => {
+          const piling = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.22, 0.25, 6, 8),
+            new THREE.MeshStandardMaterial({ color: 0x334155 })
+          );
+          piling.position.set(px, -2, 10 + pz);
+          shoreGroup.add(piling);
+        });
+        const lampPost = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.1, 2.2, 8),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b })
+        );
+        lampPost.position.set(px, 2.1, 11.5);
+        shoreGroup.add(lampPost);
+
+        const lampBulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xfde047 })
+        );
+        lampBulb.position.set(px, 3.25, 11.5);
+        shoreGroup.add(lampBulb);
+      });
+
+      // 5. Coastal Palm / Tropical Trees
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+      [[-3, 7, -14], [1, 7, -19], [-2, 7, 16], [3, 7, 21]].forEach(([tx, ty, tz]) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 4.8, 8), trunkMat);
+        trunk.position.set(tx, ty + 2.2, tz);
+        trunk.rotation.z = 0.08;
+        shoreGroup.add(trunk);
+
+        const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), leafMat);
+        canopy.scale.set(1.2, 0.65, 1.2);
+        canopy.position.set(tx - 0.2, ty + 4.7, tz);
+        shoreGroup.add(canopy);
+      });
+
+      // 6. Modern Two-Story Marine Ecological Monitoring Center
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35 });
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.65,
+        roughness: 0.15,
+        metalness: 0.8
+      });
+
+      const mainBuilding = new THREE.Mesh(new THREE.BoxGeometry(9.5, 5.4, 13), wallMat);
+      mainBuilding.position.set(-1.5, 9.7, -2);
+      shoreGroup.add(mainBuilding);
+
+      const obsDeck = new THREE.Mesh(new THREE.BoxGeometry(7.2, 2.6, 9.5), glassMat);
+      obsDeck.position.set(-2.2, 13.5, -2);
+      shoreGroup.add(obsDeck);
+
+      const roofCap = new THREE.Mesh(
+        new THREE.BoxGeometry(8.2, 0.5, 10.6),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b })
+      );
+      roofCap.position.set(-2.2, 15.0, -2);
+      shoreGroup.add(roofCap);
+
+      // 7. Communications Lattice Tower, Parabolic Dish & Warning Beacon
+      const tower = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.35, 0.85, 8.5, 8, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x475569, wireframe: true })
+      );
+      tower.position.set(-1.5, 19.2, 1.5);
+      shoreGroup.add(tower);
+
+      shoreRadarDish = new THREE.Mesh(
+        new THREE.SphereGeometry(1.15, 16, 12, 0, Math.PI),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })
+      );
+      shoreRadarDish.position.set(-2.3, 18.2, 1.5);
+      shoreRadarDish.rotation.y = -Math.PI / 2;
+      shoreGroup.add(shoreRadarDish);
+
+      shoreBeaconMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), shoreBeaconMat);
+      beacon.position.set(-1.5, 23.8, 1.5);
+      shoreGroup.add(beacon);
+
+      shoreBeaconLight = new THREE.PointLight(0x38bdf8, 1.8, 30);
+      shoreBeaconLight.position.set(-1.5, 23.8, 1.5);
+      shoreGroup.add(shoreBeaconLight);
+
+      scene.add(shoreGroup);
+    }
+
+    // =========================================================================
+    // 8. STREAMLINED DUAL-SONAR AUV (前端 + 下端雙聲吶潛航器)
+    // =========================================================================
+    function initROV() {
+      rovGroup = new THREE.Group();
+      rovGroup.position.set(2, -12, -2);
+
+      const upvcMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.12 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.65 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.28, metalness: 0.4 });
+
+      // Top Low-Drag Shell + Maintenance Hatch + Dorsal Fin
+      const hullTop = new THREE.Group();
+      const topShell = new THREE.Mesh(
+        new THREE.SphereGeometry(1.45, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+        upvcMat
+      );
+      topShell.scale.set(1.05, 0.72, 1.75);
+      hullTop.add(topShell);
+
+      const hatch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.7, 0.12, 16),
+        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.25 })
+      );
+      hatch.scale.set(1.1, 1, 1.45);
+      hatch.position.set(0, 0.96, 0.15);
+      hullTop.add(hatch);
+
+      const finStem = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.65), upvcMat);
+      finStem.position.set(0, 1.15, -1.35);
+      hullTop.add(finStem);
+
+      const finWing = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.16, 20), accentMat);
+      finWing.scale.set(1.25, 1, 0.6);
+      finWing.position.set(0, 1.55, -1.45);
+      hullTop.add(finWing);
+      rovGroup.add(hullTop);
+
+      // Bottom Low-Drag Shell
+      const hullBottom = new THREE.Group();
+      const botShell = new THREE.Mesh(
+        new THREE.SphereGeometry(1.42, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+        upvcMat
+      );
+      botShell.scale.set(1.05, 0.65, 1.75);
+      hullBottom.add(botShell);
+      rovGroup.add(hullBottom);
+
+      // Pressurized Li-ion Battery Core
+      const batteryMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.6,
+        roughness: 0.3,
+        metalness: 0.4
+      });
+      const battery = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.85, 18), batteryMat);
+      battery.rotation.x = Math.PI / 2;
+      rovGroup.add(battery);
+
+      // FRONT SONAR (+Z)
+      const frontSonar = new THREE.Group();
+      const frontHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.75, 0.7, 20), darkMat);
+      frontHousing.rotation.x = Math.PI / 2;
+      frontHousing.position.set(0, -0.05, 2.35);
+      frontSonar.add(frontHousing);
+
+      const frontLens = new THREE.Mesh(
+        new THREE.SphereGeometry(0.48, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+      );
+      frontLens.scale.set(1, 1, 0.45);
+      frontLens.position.set(0, -0.05, 2.68);
+      frontSonar.add(frontLens);
+
+      [-0.85, 0.85].forEach(lx => {
+        const led = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+        led.position.set(lx, 0.02, 2.15);
+        frontSonar.add(led);
+      });
+
+      const frontConeGeo = new THREE.ConeGeometry(4.0, 11.5, 28, 1, true);
+      frontConeGeo.rotateX(-Math.PI / 2);
+      const frontConeMat = new THREE.MeshBasicMaterial({
+        color: 0x06b6d4,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const frontCone = new THREE.Mesh(frontConeGeo, frontConeMat);
+      frontCone.position.set(0, -0.05, 8.4);
+      frontSonar.add(frontCone);
+
+      const frontPulseMat = new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0.7,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const frontPulseRing = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.85, 28), frontPulseMat);
+      frontPulseRing.position.set(0, -0.05, 2.6);
+      frontSonar.add(frontPulseRing);
+      rovGroup.add(frontSonar);
+
+      // BOTTOM SONAR (-Y)
+      const bottomSonar = new THREE.Group();
+      bottomSonar.position.set(0, -0.88, 0.35);
+
+      const bottomHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.50, 0.34, 20), darkMat);
+      bottomSonar.add(bottomHousing);
+
+      const bottomLens = new THREE.Mesh(
+        new THREE.SphereGeometry(0.44, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x2dd4bf })
+      );
+      bottomLens.scale.set(1, 0.4, 1);
+      bottomLens.position.set(0, -0.15, 0);
+      bottomSonar.add(bottomLens);
+
+      const bottomConeGeo = new THREE.ConeGeometry(3.8, 10.5, 28, 1, true);
+      const bottomConeMat = new THREE.MeshBasicMaterial({
+        color: 0x14b8a6,
+        transparent: true,
+        opacity: 0.13,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const bottomCone = new THREE.Mesh(bottomConeGeo, bottomConeMat);
+      bottomCone.position.set(0, -5.4, 0);
+      bottomSonar.add(bottomCone);
+
+      const bottomPulseGeo = new THREE.RingGeometry(0.55, 0.75, 28);
+      bottomPulseGeo.rotateX(Math.PI / 2);
+      const bottomPulseMat = new THREE.MeshBasicMaterial({
+        color: 0x2dd4bf,
+        transparent: true,
+        opacity: 0.7,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const bottomPulseRing = new THREE.Mesh(bottomPulseGeo, bottomPulseMat);
+      bottomPulseRing.position.set(0, -0.2, 0);
+      bottomSonar.add(bottomPulseRing);
+      rovGroup.add(bottomSonar);
+
+      // 6x Vectored Ducted Thrusters
+      const thrusters = new THREE.Group();
+      const propellers = [];
+      [
+        [-1.65, 0.1, 1.05], [1.65, 0.1, 1.05],
+        [-1.75, 0.1, -0.35], [1.75, 0.1, -0.35],
+        [-1.45, 0.1, -1.65], [1.45, 0.1, -1.65]
+      ].forEach(([tx, ty, tz]) => {
+        const tUnit = new THREE.Group();
+        tUnit.position.set(tx, ty, tz);
+
+        const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.72, 18, 1, true), upvcMat);
+        duct.rotation.x = Math.PI / 2;
+        tUnit.add(duct);
+
+        const motorCore = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.65, 12), darkMat);
+        motorCore.rotation.x = Math.PI / 2;
+        tUnit.add(motorCore);
+
+        const prop = new THREE.Group();
+        for (let b = 0; b < 3; b++) {
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.04), accentMat);
+          blade.rotation.z = (b * Math.PI) / 3;
+          prop.add(blade);
+        }
+        tUnit.add(prop);
+        propellers.push(prop);
+        thrusters.add(tUnit);
+      });
+      rovGroup.add(thrusters);
+
+      rovParts = {
+        hullTop, hullBottom, battery, batteryMat, frontSonar, bottomSonar, thrusters, propellers,
+        frontConeMat, bottomConeMat, frontPulseRing, frontPulseMat, bottomPulseRing, bottomPulseMat
+      };
+
+      scene.add(rovGroup);
+    }
+
+    // =========================================================================
+    // 9. RICH UNDERWATER BIOTA: FISH SCHOOLS, SEA TURTLES, MANTA RAYS, JELLYFISH, CORALS
+    // =========================================================================
+    function initMarineBiota() {
+      // A. Colorful Coral Reefs & Swaying Kelp Forest on Seafloor (y = -21.5)
+      const coralColors = [0xf43f5e, 0xf97316, 0xa855f7, 0xec4899, 0x14b8a6, 0xeab308];
+      for (let i = 0; i < 34; i++) {
+        const cx = (Math.random() - 0.5) * 85;
+        const cz = (Math.random() - 0.5) * 85;
+        if (cx > 20) continue; // Keep clear of coastal cliff
+        const cMat = new THREE.MeshStandardMaterial({
+          color: coralColors[i % coralColors.length],
+          emissive: coralColors[i % coralColors.length],
+          emissiveIntensity: 0.18,
+          roughness: 0.7
+        });
+        const coral = new THREE.Mesh(
+          i % 2 === 0 ? new THREE.DodecahedronGeometry(0.85 + Math.random() * 1.1, 1) : new THREE.ConeGeometry(0.7, 1.8, 7),
+          cMat
+        );
+        coral.position.set(cx, -21.2, cz);
+        scene.add(coral);
+      }
+
+      kelpBlades = [];
+      const kelpMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65, side: THREE.DoubleSide });
+      for (let i = 0; i < 28; i++) {
+        const kx = (Math.random() - 0.5) * 80;
+        const kz = (Math.random() - 0.5) * 80;
+        if (kx > 20) continue;
+        const h = 3.5 + Math.random() * 4.5;
+        const blade = new THREE.Mesh(new THREE.PlaneGeometry(0.45, h, 1, 6), kelpMat);
+        blade.position.set(kx, -22 + h / 2, kz);
+        scene.add(blade);
+        kelpBlades.push({ mesh: blade, phase: Math.random() * Math.PI * 2 });
+      }
+
+      // B. 3 Distinct Fish Schools (Yellow Croaker, Herring, Salmon)
+      fishSchools = [];
+      const schoolDefs = [
+        { nameZh: '大黃魚群 (Yellow Croaker)', nameEn: 'Yellow Croaker School', center: new THREE.Vector3(7, -11, -5), color: 0xfacc15, count: 14, speed: 0.52, offset: 0 },
+        { nameZh: '大西洋鯡魚群 (Herring)', nameEn: 'Atlantic Herring School', center: new THREE.Vector3(-6, -14, 4), color: 0x38bdf8, count: 16, speed: 0.44, offset: 2.1 },
+        { nameZh: '太平洋鮭魚群 (Salmon)', nameEn: 'Pacific Salmon School', center: new THREE.Vector3(14, -8, 2), color: 0xfb7185, count: 12, speed: 0.58, offset: 4.2 }
+      ];
+
+      schoolDefs.forEach(def => {
+        const scGroup = new THREE.Group();
+        scGroup.position.copy(def.center);
+        const fishMat = new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.25, metalness: 0.55 });
+        const fishes = [];
+
+        for (let i = 0; i < def.count; i++) {
+          const fGroup = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), fishMat);
+          body.scale.set(0.65, 0.9, 2.3);
+          fGroup.add(body);
+
+          const tail = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 4), fishMat);
+          tail.rotation.x = -Math.PI / 2;
+          tail.position.z = -0.62;
+          fGroup.add(tail);
+
+          fGroup.position.set((Math.random() - 0.5) * 5.2, (Math.random() - 0.5) * 2.4, (Math.random() - 0.5) * 5.2);
+          scGroup.add(fGroup);
+          fishes.push({ group: fGroup, tail, phase: Math.random() * Math.PI * 2 });
+        }
+
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0, side: THREE.DoubleSide });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(2.9, 3.2, 32), ringMat);
+        ring.rotation.x = Math.PI / 2;
+        scGroup.add(ring);
+
+        scene.add(scGroup);
+        fishSchools.push({
+          nameZh: def.nameZh,
+          nameEn: def.nameEn,
+          group: scGroup,
+          baseCenter: def.center.clone(),
+          speed: def.speed,
+          offset: def.offset,
+          fishes,
+          ringMat
+        });
+      });
+
+      // C. 2 Graceful Sea Turtles (海龜)
+      seaTurtles = [];
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.55 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.6 });
+      [
+        { center: new THREE.Vector3(-2, -13, -10), radius: 11, speed: 0.22, phase: 0 },
+        { center: new THREE.Vector3(10, -16, 7), radius: 9, speed: 0.19, phase: 3.1 }
+      ].forEach(cfg => {
+        const tGroup = new THREE.Group();
+        const shell = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), shellMat);
+        shell.scale.set(1.1, 0.55, 1.35);
+        tGroup.add(shell);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 10), skinMat);
+        head.position.set(0, 0.1, 1.35);
+        tGroup.add(head);
+
+        const flipperL = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.42), skinMat);
+        flipperL.position.set(-1.15, 0.05, 0.45);
+        tGroup.add(flipperL);
+
+        const flipperR = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.42), skinMat);
+        flipperR.position.set(1.15, 0.05, 0.45);
+        tGroup.add(flipperR);
+
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0, side: THREE.DoubleSide });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.05, 24), ringMat);
+        ring.rotation.x = Math.PI / 2;
+        tGroup.add(ring);
+
+        scene.add(tGroup);
+        seaTurtles.push({
+          nameZh: '綠海龜 (Green Sea Turtle)',
+          nameEn: 'Green Sea Turtle',
+          group: tGroup,
+          flipperL,
+          flipperR,
+          ringMat,
+          ...cfg
+        });
+      });
+
+      // D. 2 Benthic Manta Rays (魔鬼魚 / 蝠鱝)
+      mantaRays = [];
+      const rayMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide });
+      [
+        { center: new THREE.Vector3(3, -18.5, -2), radius: 13, speed: 0.25, phase: 1.2 },
+        { center: new THREE.Vector3(-12, -19, 6), radius: 10, speed: 0.21, phase: 4.4 }
+      ].forEach(cfg => {
+        const rGroup = new THREE.Group();
+        const wingGeo = new THREE.PlaneGeometry(3.4, 1.8, 8, 2);
+        wingGeo.rotateX(-Math.PI / 2);
+        const body = new THREE.Mesh(wingGeo, rayMat);
+        rGroup.add(body);
+
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.07, 1.8, 6), rayMat);
+        tail.rotation.x = Math.PI / 2;
+        tail.position.z = -1.5;
+        rGroup.add(tail);
+
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0, side: THREE.DoubleSide });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(2.1, 2.35, 24), ringMat);
+        ring.rotation.x = Math.PI / 2;
+        rGroup.add(ring);
+
+        scene.add(rGroup);
+        mantaRays.push({
+          nameZh: '底棲蝠鱝 / 魔鬼魚 (Manta Ray)',
+          nameEn: 'Benthic Manta Ray',
+          group: rGroup,
+          wingGeo,
+          ringMat,
+          ...cfg
+        });
+      });
+
+      // E. 5 Bioluminescent Jellyfish (發光水母)
+      jellyfishes = [];
+      const jellyMat = new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.68, side: THREE.DoubleSide });
+      for (let i = 0; i < 5; i++) {
+        const jGroup = new THREE.Group();
+        const bell = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), jellyMat);
+        jGroup.add(bell);
+
+        for (let t = 0; t < 4; t++) {
+          const ang = (t * Math.PI) / 2;
+          const tentacle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 6), jellyMat);
+          tentacle.position.set(Math.cos(ang) * 0.22, -0.55, Math.sin(ang) * 0.22);
+          jGroup.add(tentacle);
+        }
+        const bx = -16 + i * 7.5;
+        const bz = -12 + (i % 3) * 8;
+        jGroup.position.set(bx, -7 - (i % 3) * 2.5, bz);
+        scene.add(jGroup);
+        jellyfishes.push({
+          nameZh: '發光海月水母 (Moon Jellyfish)',
+          nameEn: 'Bioluminescent Jellyfish',
+          group: jGroup,
+          baseY: jGroup.position.y,
+          phase: i * 1.3
+        });
+      }
+    }
+
+    // =========================================================================
+    // 10. SUSPICIOUS FISHING VESSEL & WIRELESS RELAY
+    // =========================================================================
+    function initFishingBoat() {
+      boatGroup = new THREE.Group();
+      boatGroup.position.set(16, 0.2, 18);
+
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55 });
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.4, 7.6), hullMat);
+      hull.position.y = 0.5;
+      boatGroup.add(hull);
+
+      const bow = new THREE.Mesh(new THREE.ConeGeometry(2.25, 2.8, 4), hullMat);
+      bow.rotation.x = Math.PI / 2;
+      bow.rotation.y = Math.PI / 4;
+      bow.scale.set(1, 1, 0.44);
+      bow.position.set(0, 0.5, 5.1);
+      boatGroup.add(bow);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.9, 2.6), cabinMat);
+      cabin.position.set(0, 2.1, -0.4);
+      boatGroup.add(cabin);
+
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 3.2, 8), darkMat);
+      mast.position.set(0, 3.6, 0.4);
+      boatGroup.add(mast);
+
+      const alertRingMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0, side: THREE.DoubleSide });
+      const alertRing = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.2, 36), alertRingMat);
+      alertRing.rotation.x = Math.PI / 2;
+      alertRing.position.y = 0.12;
+      boatGroup.add(alertRing);
+      boatGroup.userData.alertRingMat = alertRingMat;
+
+      scene.add(boatGroup);
+    }
+
+    function initWirelessTransmission() {
+      const startPt = new THREE.Vector3(BUOY_POS.x, 7.0, BUOY_POS.z);
+      const endPt = new THREE.Vector3(SHORE_POS.x - 1.5, 23.8, SHORE_POS.z + 1.5);
+      const midPt = startPt.clone().lerp(endPt, 0.5);
+      midPt.y += 14;
+
+      dataCurve = new THREE.QuadraticBezierCurve3(startPt, midPt, endPt);
+      const points = dataCurve.getPoints(48);
+      dataLineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+      dataLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), dataLineMat);
+      scene.add(dataLine);
+
+      dataPackets = [];
+      for (let i = 0; i < 6; i++) {
+        const pktMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const pktMesh = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), pktMat);
+        scene.add(pktMesh);
+        dataPackets.push({ mesh: pktMesh, mat: pktMat, t: i / 6 });
+      }
+    }
+
+    // =========================================================================
+    // 11. 3D SCENE LABELS & EXPLODED VIEW CALLOUTS
+    // =========================================================================
+    const sceneLabelDefs = [
+      { id: 'sl-rov', key: 'rov', color: 'border-cyan-400/60 text-cyan-200', getPos: () => rovGroup.position.clone().add(new THREE.Vector3(0, 2.2, 0)) },
+      { id: 'sl-buoy', key: 'buoy', color: 'border-amber-400/60 text-amber-200', getPos: () => buoyGroup.position.clone().add(new THREE.Vector3(0, 7.6, 0)) },
+      { id: 'sl-shore', key: 'shore', color: 'border-sky-400/60 text-sky-200', getPos: () => shoreGroup.position.clone().add(new THREE.Vector3(-2, 24.5, 0)) },
+      { id: 'sl-boundary', key: 'boundary', color: 'border-amber-500/70 text-amber-300', getPos: () => new THREE.Vector3(-6, 1.5, BOUNDARY_Z) },
+      { id: 'sl-boat', key: 'boat', color: 'border-red-500/70 text-red-300', getPos: () => boatGroup.position.clone().add(new THREE.Vector3(0, 5.2, 0)) }
+    ];
+
+    function initSceneLabels() {
+      const layer = document.getElementById('scene-labels-layer');
+      layer.innerHTML = '';
+      sceneLabelDefs.forEach(def => {
+        const el = document.createElement('div');
+        el.id = def.id;
+        el.className = `callout-label glass-panel rounded-md px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${def.color}`;
+        el.textContent = I18N[currentLang].sceneLabels[def.key];
+        layer.appendChild(el);
+      });
+    }
+
+    function updateSceneLabels() {
+      const layer = document.getElementById('scene-labels-layer');
+      if (!showSceneLabels || currentMode === 'exploded') {
+        layer.classList.add('hidden');
+        return;
+      }
+      layer.classList.remove('hidden');
+      const isMobile = window.innerWidth < 640;
+      const padX = isMobile ? 54 : 80;
+      const padTop = isMobile ? 96 : 75;
+      const padBottom = isMobile ? 105 : 95;
+
+      sceneLabelDefs.forEach(def => {
+        const el = document.getElementById(def.id);
+        if (!el) return;
+        const pos = def.getPos();
+        pos.project(camera);
+        if (pos.z > 1) {
+          el.style.opacity = '0';
+        } else {
+          const rawX = (pos.x * 0.5 + 0.5) * window.innerWidth;
+          const rawY = (-pos.y * 0.5 + 0.5) * window.innerHeight;
+          el.style.left = `${Math.max(padX, Math.min(window.innerWidth - padX, rawX))}px`;
+          el.style.top = `${Math.max(padTop, Math.min(window.innerHeight - padBottom, rawY))}px`;
+          el.style.opacity = '0.92';
+        }
+      });
+    }
+
+    const calloutSpecs = [
+      { id: 'c-hull', part: 'hullTop', offset: new THREE.Vector3(0, 2.2, -0.4) },
+      { id: 'c-batt', part: 'battery', offset: new THREE.Vector3(-2.6, 0.5, -0.4) },
+      { id: 'c-sonar-front', part: 'frontSonar', offset: new THREE.Vector3(0, 0.8, 3.6) },
+      { id: 'c-sonar-bottom', part: 'bottomSonar', offset: new THREE.Vector3(0, -1.6, 1.4) },
+      { id: 'c-thrust', part: 'thrusters', offset: new THREE.Vector3(2.8, 0.3, -0.5) }
+    ];
+
+    function initExplodedCallouts() {
+      const layer = document.getElementById('callouts-layer');
+      layer.innerHTML = '';
+      calloutSpecs.forEach((spec, idx) => {
+        const text = I18N[currentLang].callouts[idx];
+        const el = document.createElement('div');
+        el.id = spec.id;
+        el.className = 'callout-label glass-panel rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 max-w-[138px] sm:max-w-[195px] border-cyan-400/60';
+        el.innerHTML = `
+          <div class="text-[10px] sm:text-[11px] font-bold text-cyan-300 flex items-center gap-1 leading-tight">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span><span class="c-title">${text.title}</span>
+          </div>
+          <div class="text-[9px] sm:text-[10px] text-sky-100/80 leading-tight mt-0.5 c-desc">${text.desc}</div>
+        `;
+        layer.appendChild(el);
+      });
+    }
+
+    function updateExplodedCallouts() {
+      const layer = document.getElementById('callouts-layer');
+      if (currentMode !== 'exploded' || explodedFactor < 0.3) {
+        layer.classList.add('hidden');
+        return;
+      }
+      layer.classList.remove('hidden');
+
+      const isMobile = window.innerWidth < 640;
+      const padX = isMobile ? 74 : 105;
+      const padTop = isMobile ? 105 : 85;
+      const padBottom = isMobile ? 115 : 105;
+
+      calloutSpecs.forEach(spec => {
+        const el = document.getElementById(spec.id);
+        const worldPos = new THREE.Vector3();
+        rovParts[spec.part].getWorldPosition(worldPos);
+        worldPos.add(spec.offset);
+        worldPos.project(camera);
+
+        if (worldPos.z > 1) {
+          el.style.opacity = '0';
+        } else {
+          const rawX = (worldPos.x * 0.5 + 0.5) * window.innerWidth;
+          const rawY = (-worldPos.y * 0.5 + 0.5) * window.innerHeight;
+          el.style.left = `${Math.max(padX, Math.min(window.innerWidth - padX, rawX))}px`;
+          el.style.top = `${Math.max(padTop, Math.min(window.innerHeight - padBottom, rawY))}px`;
+          el.style.opacity = Math.min(1, (explodedFactor - 0.3) / 0.5);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 12. DUAL-CHANNEL SONAR ECHOGRAM CANVAS (聲紋圖)
+    // =========================================================================
+    function initEchogram() {
+      echoCanvas = document.getElementById('echogram-canvas');
+      echoCtx = echoCanvas.getContext('2d');
+      echoCtx.fillStyle = '#010b19';
+      echoCtx.fillRect(0, 0, echoCanvas.width, echoCanvas.height);
+    }
+
+    function updateEchogram() {
+      if (!echoCtx) return;
+      const w = echoCanvas.width;
+      const h = echoCanvas.height;
+      const midY = Math.floor(h / 2);
+
+      const imgData = echoCtx.getImageData(2, 0, w - 2, h);
+      echoCtx.putImageData(imgData, 0, 0);
+      echoCtx.fillStyle = '#010b19';
+      echoCtx.fillRect(w - 2, 0, 2, h);
+
+      echoOffset += 0.12 + manualPingBoost * 0.15;
+
+      // Channel 1 (Top): Front Sonar
+      const isBoatDetected = currentMode === 'alert' || (currentMode === 'pilot' && activePilotTarget && activePilotTarget.type === 'boat');
+      if (isBoatDetected) {
+        const boatEchoY = 12 + Math.sin(echoOffset * 1.5) * 3;
+        echoCtx.fillStyle = '#ef4444';
+        echoCtx.fillRect(w - 2, boatEchoY, 2, 12);
+        echoCtx.fillStyle = '#f59e0b';
+        echoCtx.fillRect(w - 2, boatEchoY + 12, 2, 5);
+      } else {
+        const frontFishY = 24 + Math.sin(echoOffset * 0.7) * 10;
+        if (Math.sin(echoOffset * 0.35) > -0.25 || manualPingBoost > 0.1) {
+          echoCtx.fillStyle = manualPingBoost > 0.1 ? '#67e8f9' : '#22d3ee';
+          echoCtx.fillRect(w - 2, frontFishY, 2, 7);
+          echoCtx.fillStyle = '#fde047';
+          echoCtx.fillRect(w - 2, frontFishY + 2, 2, 3);
+        }
+      }
+
+      // Channel Divider
+      echoCtx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+      echoCtx.fillRect(w - 2, midY - 1, 2, 1);
+
+      // Channel 2 (Bottom): Bottom Sonar
+      const bottomFishY = midY + 16 + Math.cos(echoOffset * 0.55) * 8;
+      if (Math.cos(echoOffset * 0.45) > 0.0 || manualPingBoost > 0.1) {
+        echoCtx.fillStyle = '#2dd4bf';
+        echoCtx.fillRect(w - 2, bottomFishY, 2, 6);
+        echoCtx.fillStyle = '#a7f3d0';
+        echoCtx.fillRect(w - 2, bottomFishY + 2, 2, 2);
+      }
+
+      const bedY = h - 9 + Math.sin(echoOffset * 0.4) * 3;
+      echoCtx.fillStyle = '#0284c7';
+      echoCtx.fillRect(w - 2, bedY, 2, h - bedY);
+    }
+
+    // =========================================================================
+    // 13. MANUAL AUV PILOT CONTROLS (KEYBOARD + TOUCH HUD + TARGET LOCK)
+    // =========================================================================
+    function initPilotControls() {
+      // Touch & Mouse D-Pad Buttons
+      document.querySelectorAll('[data-ctrl]').forEach(btn => {
+        const dir = btn.getAttribute('data-ctrl');
+        const press = (e) => { e.preventDefault(); pilotInput[dir] = true; btn.classList.add('pressed'); };
+        const release = (e) => { e.preventDefault(); pilotInput[dir] = false; btn.classList.remove('pressed'); };
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+      });
+
+      // Keyboard Controls
+      window.addEventListener('keydown', (e) => {
+        if (currentMode !== 'pilot') return;
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') pilotInput.forward = true;
+        if (k === 's' || e.key === 'ArrowDown') pilotInput.backward = true;
+        if (k === 'a' || e.key === 'ArrowLeft') pilotInput.left = true;
+        if (k === 'd' || e.key === 'ArrowRight') pilotInput.right = true;
+        if (k === ' ' || k === 'e') { e.preventDefault(); pilotInput.up = true; }
+        if (k === 'shift' || k === 'q') pilotInput.down = true;
+        if (k === 'f') triggerManualSonarPing();
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') pilotInput.forward = false;
+        if (k === 's' || e.key === 'ArrowDown') pilotInput.backward = false;
+        if (k === 'a' || e.key === 'ArrowLeft') pilotInput.left = false;
+        if (k === 'd' || e.key === 'ArrowRight') pilotInput.right = false;
+        if (k === ' ' || k === 'e') pilotInput.up = false;
+        if (k === 'shift' || k === 'q') pilotInput.down = false;
+      });
+    }
+
+    function triggerManualSonarPing() {
+      manualPingBoost = 1.0;
+      sonarPulseTime = 0;
+      addLog(I18N[currentLang].logs.ping, 'text-cyan-300');
+    }
+
+    function togglePilotCameraMode() {
+      pilotChaseCam = !pilotChaseCam;
+      const btn = document.getElementById('btn-pilot-cam');
+      btn.querySelector('span').textContent = pilotChaseCam ? I18N[currentLang].pilotCamChase : I18N[currentLang].pilotCamFree;
+    }
+
+    function updatePilotScanTargets() {
+      // Find nearest marine entity or intruder boat to AUV
+      let closest = null;
+      let minDist = 14.5;
+
+      fishSchools.forEach(sc => {
+        const d = sc.group.position.distanceTo(rovGroup.position);
+        if (d < minDist) { minDist = d; closest = { type: 'fish', nameZh: sc.nameZh, nameEn: sc.nameEn, conf: '94.2%', ringMat: sc.ringMat }; }
+      });
+      seaTurtles.forEach(st => {
+        const d = st.group.position.distanceTo(rovGroup.position);
+        if (d < minDist) { minDist = d; closest = { type: 'turtle', nameZh: st.nameZh, nameEn: st.nameEn, conf: '96.1%', ringMat: st.ringMat }; }
+      });
+      mantaRays.forEach(mr => {
+        const d = mr.group.position.distanceTo(rovGroup.position);
+        if (d < minDist) { minDist = d; closest = { type: 'ray', nameZh: mr.nameZh, nameEn: mr.nameEn, conf: '95.4%', ringMat: mr.ringMat }; }
+      });
+      const boatDist = boatGroup.position.distanceTo(rovGroup.position);
+      if (boatDist < 17) {
+        closest = { type: 'boat', nameZh: I18N.zh.vesselDetected, nameEn: I18N.en.vesselDetected, conf: '98.7%', ringMat: boatGroup.userData.alertRingMat };
+      }
+
+      activePilotTarget = closest;
+      const t = I18N[currentLang];
+      const aiResults = document.getElementById('ai-results');
+      const aiBadge = document.getElementById('ai-badge');
+
+      if (closest) {
+        const label = currentLang === 'zh' ? closest.nameZh : closest.nameEn;
+        const isVessel = closest.type === 'boat';
+        aiBadge.textContent = isVessel ? t.badgeAlert : t.badgeLocked;
+        aiBadge.className = isVessel
+          ? 'text-[10px] px-1.5 py-0.5 rounded bg-red-500/30 text-red-300'
+          : 'text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-200';
+        aiResults.innerHTML = `
+          <div class="flex items-center justify-between"><span class="${isVessel ? 'text-rose-200' : 'text-cyan-200'} font-semibold">${label}</span><span class="font-mono font-bold text-emerald-300">${closest.conf}</span></div>
+          <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${isVessel ? 'bg-red-500' : 'bg-cyan-400'}" style="width: ${closest.conf}"></div></div>
+          <div class="text-[10px] text-sky-300/80 mt-1">${isVessel ? t.vesselStatus : `Distance: ${minDist.toFixed(1)} m · Dual-Sonar Locked`}</div>
+        `;
+      } else {
+        aiBadge.textContent = t.badgeNormal;
+        aiBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        aiResults.innerHTML = `<div class="text-[10px] text-sky-200/80 py-1">${t.pilotScanning}</div>`;
+      }
+    }
+
+    // =========================================================================
+    // 14. UI MODE, CAMERA & BILINGUAL HANDLERS
+    // =========================================================================
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+
+      const zhBtn = document.getElementById('lang-zh');
+      const enBtn = document.getElementById('lang-en');
+      if (lang === 'zh') {
+        zhBtn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-sky-500 text-white shadow transition touch-manipulation';
+        enBtn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-sky-200 hover:text-white transition touch-manipulation';
+      } else {
+        enBtn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-sky-500 text-white shadow transition touch-manipulation';
+        zhBtn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-sky-200 hover:text-white transition touch-manipulation';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+
+      sceneLabelDefs.forEach(def => {
+        const el = document.getElementById(def.id);
+        if (el) el.textContent = t.sceneLabels[def.key];
+      });
+
+      calloutSpecs.forEach((spec, idx) => {
+        const el = document.getElementById(spec.id);
+        if (el) {
+          el.querySelector('.c-title').textContent = t.callouts[idx].title;
+          el.querySelector('.c-desc').textContent = t.callouts[idx].desc;
+        }
+      });
+
+      document.getElementById('btn-pilot-cam').querySelector('span').textContent = pilotChaseCam ? t.pilotCamChase : t.pilotCamFree;
+      updateModeUI(currentMode);
+    }
+
+    function toggleSceneLabels() {
+      showSceneLabels = !showSceneLabels;
+      document.getElementById('btn-toggle-labels').classList.toggle('opacity-50', !showSceneLabels);
+    }
+
+    function updateModeUI(mode) {
+      const t = I18N[currentLang];
+      const aiResults = document.getElementById('ai-results');
+      const aiBadge = document.getElementById('ai-badge');
+      const modeText = document.getElementById('val-mode');
+      const statusPill = document.getElementById('status-pill');
+
+      if (mode === 'patrol') {
+        modeText.textContent = t.modeTextPatrol;
+        modeText.className = 'text-xs font-bold text-cyan-300 mt-0.5';
+        statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>${t.statusRunning}`;
+        statusPill.className = 'ml-auto flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-400 whitespace-nowrap';
+        aiBadge.textContent = t.badgeNormal;
+        aiBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        aiResults.innerHTML = `
+          <div class="flex items-center justify-between"><span class="text-slate-300">${t.species1}</span><span class="font-mono font-bold text-cyan-300">F1 93.0%</span></div>
+          <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-cyan-400" style="width: 93%"></div></div>
+          <div class="flex items-center justify-between pt-1"><span class="text-slate-300">${t.species2}</span><span class="font-mono font-bold text-sky-300">F1 87.3%</span></div>
+          <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sky-400" style="width: 87.3%"></div></div>
+        `;
+      } else if (mode === 'alert') {
+        modeText.textContent = t.modeTextAlert;
+        modeText.className = 'text-xs font-bold text-rose-400 mt-0.5';
+        statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>${t.statusAlert}`;
+        statusPill.className = 'ml-auto flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-red-400 whitespace-nowrap';
+        aiBadge.textContent = t.badgeAlert;
+        aiBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-red-500/30 text-red-300';
+        aiResults.innerHTML = `
+          <div class="flex items-center justify-between"><span class="text-rose-200 font-semibold">${t.vesselDetected}</span><span class="font-mono font-bold text-rose-400">98.4%</span></div>
+          <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-red-500" style="width: 98.4%"></div></div>
+          <div class="text-[10px] text-amber-300 mt-1">${t.vesselStatus}</div>
+        `;
+      } else if (mode === 'swap') {
+        modeText.textContent = t.modeTextSwap;
+        modeText.className = 'text-xs font-bold text-amber-300 mt-0.5';
+        statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>${t.statusSwap}`;
+        statusPill.className = 'ml-auto flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-amber-300 whitespace-nowrap';
+      } else if (mode === 'exploded') {
+        modeText.textContent = t.modeTextExploded;
+        modeText.className = 'text-xs font-bold text-indigo-300 mt-0.5';
+        statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400"></span>${t.statusExploded}`;
+        statusPill.className = 'ml-auto flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-indigo-300 whitespace-nowrap';
+      } else if (mode === 'pilot') {
+        modeText.textContent = t.modeTextPilot;
+        modeText.className = 'text-xs font-bold text-emerald-300 mt-0.5';
+        statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>${t.statusPilot}`;
+        statusPill.className = 'ml-auto flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold text-emerald-300 whitespace-nowrap';
+      }
+    }
+
+    function setScenarioMode(mode) {
+      currentMode = mode;
+      const t = I18N[currentLang];
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active', 'active-alert', 'active-pilot'));
+      const activeBtn = document.getElementById(`mode-${mode}`);
+      if (mode === 'alert') activeBtn.classList.add('active-alert');
+      else if (mode === 'pilot') activeBtn.classList.add('active-pilot');
+      else activeBtn.classList.add('active');
+
+      document.getElementById('alert-banner').classList.add('hidden');
+      document.getElementById('pilot-hud').classList.toggle('hidden', mode !== 'pilot');
+      updateModeUI(mode);
+
+      if (mode === 'patrol') {
+        setCameraPreset('overview');
+        addLog(t.logs.patrol, 'text-cyan-300');
+      } else if (mode === 'alert') {
+        alertTimer = 0;
+        boatGroup.position.set(16, 0.2, 16);
+        document.getElementById('alert-banner').classList.remove('hidden');
+        setCameraPreset('overview');
+        addLog(t.logs.alert1, 'text-red-400');
+        addLog(t.logs.alert2, 'text-amber-300');
+      } else if (mode === 'swap') {
+        swapTimer = 0;
+        rovBattery = 18;
+        setCameraPreset('buoy');
+        addLog(t.logs.swap, 'text-amber-300');
+      } else if (mode === 'exploded') {
+        setCameraPreset('rov_close');
+        addLog(t.logs.exploded, 'text-indigo-300');
+      } else if (mode === 'pilot') {
+        pilotChaseCam = true;
+        rovVelocity.set(0, 0, 0);
+        rovYawVelocity = 0;
+        if (window.innerWidth < 768 && isTelemetryOpen) {
+          isTelemetryOpen = false;
+          syncTelemetryVisibility();
+        }
+        addLog(t.logs.pilot, 'text-emerald-300');
+      }
+    }
+
+    function setCameraPreset(preset) {
+      cameraPreset = preset;
+      document.querySelectorAll('.cam-btn').forEach(b => {
+        b.classList.remove('bg-sky-500/30', 'text-white', 'border', 'border-sky-400/50');
+        b.classList.add('text-sky-200');
+      });
+      const btn = document.getElementById(`cam-${preset}`);
+      if (btn) {
+        btn.classList.add('bg-sky-500/30', 'text-white', 'border', 'border-sky-400/50');
+        btn.classList.remove('text-sky-200');
+      }
+
+      isCameraLerping = true;
+      const pScale = getPortraitScale();
+      if (preset === 'overview') {
+        targetCamPos.set(24 * pScale, 18 * pScale, 42 * pScale);
+        targetLookAt.set(4, -5, -4);
+      } else if (preset === 'buoy') {
+        targetCamPos.set(BUOY_POS.x + 13 * pScale, 6 * pScale, BUOY_POS.z + 16 * pScale);
+        targetLookAt.set(BUOY_POS.x, -1.5, BUOY_POS.z);
+      } else if (preset === 'shore') {
+        targetCamPos.set(SHORE_POS.x - 24 * pScale, 18 * pScale, SHORE_POS.z + 26 * pScale);
+        targetLookAt.set(SHORE_POS.x - 4, 9, SHORE_POS.z);
+      } else if (preset === 'rov' || preset === 'rov_close') {
+        const baseDist = preset === 'rov_close' ? 7.5 : 11;
+        const dist = baseDist * (pScale > 1 ? pScale * 0.92 : 1);
+        targetCamPos.set(rovGroup.position.x + dist, rovGroup.position.y + 3.2, rovGroup.position.z + dist);
+        targetLookAt.copy(rovGroup.position);
+      }
+    }
+
+    function syncTelemetryVisibility() {
+      const panel = document.getElementById('telemetry-panel');
+      const btn = document.getElementById('btn-toggle-telemetry');
+      if (isTelemetryOpen) {
+        panel.classList.remove('translate-y-[140%]', 'md:translate-y-0', 'md:translate-x-[120%]', 'opacity-0', 'pointer-events-none');
+        btn.classList.add('border-sky-400', 'bg-sky-500/25', 'text-white');
+      } else {
+        panel.classList.add('translate-y-[140%]', 'md:translate-y-0', 'md:translate-x-[120%]', 'opacity-0', 'pointer-events-none');
+        btn.classList.remove('border-sky-400', 'bg-sky-500/25', 'text-white');
+      }
+    }
+
+    function toggleTelemetry() {
+      isTelemetryOpen = !isTelemetryOpen;
+      syncTelemetryVisibility();
+    }
+
+    function addLog(msg, colorClass = 'text-sky-200') {
+      const log = document.getElementById('event-log');
+      const ts = new Date().toTimeString().split(' ')[0];
+      const entry = document.createElement('div');
+      entry.className = colorClass;
+      entry.innerHTML = `<span class="text-slate-500">[${ts}]</span> ${msg}`;
+      log.prepend(entry);
+      if (log.children.length > 18) log.removeChild(log.lastChild);
+    }
+
+    // =========================================================================
+    // 15. MAIN 60 FPS ANIMATION & SIMULATION LOOP
+    // =========================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Dynamic Underwater vs Above-Water Fog Atmosphere
+      if (camera.position.y < -0.2) {
+        scene.background.setHex(0x041e36);
+        scene.fog.color.setHex(0x04243e);
+        scene.fog.density = 0.014;
+      } else {
+        scene.background.setHex(0x0c2d4d);
+        scene.fog.color.setHex(0x0a2540);
+        scene.fog.density = 0.0068;
+      }
+
+      // 1. Ocean Surface Waves
+      const wPos = waterGeo.attributes.position;
+      for (let i = 0; i < wPos.count; i++) {
+        const x = wPos.getX(i);
+        const z = wPos.getZ(i);
+        wPos.setY(i, Math.sin(x * 0.14 + elapsed * 1.6) * 0.35 + Math.cos(z * 0.12 + elapsed * 1.3) * 0.3);
+      }
+      wPos.needsUpdate = true;
+
+      // 2. Buoy Station Bobbing & Shore Radar Rotation
+      buoyGroup.position.y = Math.sin(elapsed * 1.6) * 0.25;
+      buoyGroup.rotation.z = Math.sin(elapsed * 1.2) * 0.03;
+      if (shoreRadarDish) shoreRadarDish.rotation.y = -Math.PI / 2 + Math.sin(elapsed * 0.7) * 0.35;
+
+      // 3. Sea Surface Decorations (Channel Buoys, Seagulls, Distant Ship)
+      navBuoys.forEach(nb => {
+        nb.group.position.y = Math.sin(elapsed * 1.8 + nb.phase) * 0.22;
+        nb.group.rotation.z = Math.sin(elapsed * 1.4 + nb.phase) * 0.06;
+        const blink = Math.sin(elapsed * 4 + nb.phase) > 0;
+        nb.lightMat.color.setHex(blink ? nb.baseColor : 0x0f172a);
+      });
+
+      seagulls.forEach(g => {
+        const a = elapsed * g.speed + g.phase;
+        g.group.position.set(
+          g.center.x + Math.cos(a) * g.radius,
+          g.height + Math.sin(elapsed * 1.5 + g.phase) * 0.8,
+          g.center.z + Math.sin(a) * g.radius
+        );
+        g.group.rotation.y = -a;
+        const flap = Math.sin(elapsed * 9 + g.phase) * 0.48;
+        g.wingL.rotation.z = flap;
+        g.wingR.rotation.z = -flap;
+      });
+
+      if (distantShip) {
+        distantShip.position.x = -65 + ((elapsed * 0.6) % 120);
+      }
+
+      // 4. Spin ROV Propellers
+      const speedMag = rovVelocity.length();
+      const propSpeed = currentMode === 'exploded' ? 2 : (currentMode === 'pilot' ? 8 + speedMag * 2.5 : 16);
+      rovParts.propellers.forEach(p => { p.rotation.z += dt * propSpeed; });
+
+      // 5. Dual-Sonar Pulse Animations (Front + Bottom)
+      manualPingBoost = Math.max(0, manualPingBoost - dt * 0.85);
+      sonarPulseTime = (sonarPulseTime + dt * (1.4 + manualPingBoost * 1.8)) % 1;
+
+      rovParts.frontPulseRing.position.z = 2.6 + sonarPulseTime * 11.2;
+      const frontScale = 0.6 + sonarPulseTime * 3.6;
+      rovParts.frontPulseRing.scale.set(frontScale, frontScale, 1);
+      rovParts.frontPulseMat.opacity = (1 - sonarPulseTime) * (0.75 + manualPingBoost * 0.25);
+
+      const bottomPhase = (sonarPulseTime + 0.5) % 1;
+      rovParts.bottomPulseRing.position.y = -0.2 - bottomPhase * 10.2;
+      const bottomScale = 0.6 + bottomPhase * 3.4;
+      rovParts.bottomPulseRing.scale.set(bottomScale, bottomScale, 1);
+      rovParts.bottomPulseMat.opacity = (1 - bottomPhase) * (0.72 + manualPingBoost * 0.25);
+
+      // 6. Mode-Specific Physics & Behaviors
+      const isAlert = currentMode === 'alert' || (currentMode === 'pilot' && activePilotTarget && activePilotTarget.type === 'boat');
+      rovParts.frontConeMat.color.setHex(isAlert ? 0xef4444 : 0x06b6d4);
+      rovParts.frontPulseMat.color.setHex(isAlert ? 0xf87171 : 0x22d3ee);
+      rovParts.bottomConeMat.color.setHex(isAlert ? 0xf59e0b : 0x14b8a6);
+      rovParts.bottomPulseMat.color.setHex(isAlert ? 0xfbbf24 : 0x2dd4bf);
+
+      let displaySpeed = 2.4;
+
+      if (currentMode === 'patrol' || currentMode === 'exploded') {
+        if (currentMode === 'patrol') {
+          const patrolAngle = elapsed * 0.35;
+          const targetX = Math.cos(patrolAngle) * 11 + 2;
+          const targetZ = Math.sin(patrolAngle) * 8 - 3;
+          const targetY = -12 + Math.sin(elapsed * 0.8) * 1.8;
+          rovGroup.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), dt * 1.8);
+          rovGroup.lookAt(
+            Math.cos(patrolAngle + 0.1) * 11 + 2,
+            targetY,
+            Math.sin(patrolAngle + 0.1) * 8 - 3
+          );
+        } else {
+          displaySpeed = 0.0;
+        }
+        boatGroup.position.lerp(new THREE.Vector3(16, 0.2, 18), dt * 1.5);
+        boatGroup.userData.alertRingMat.opacity = 0;
+        rovBattery = Math.max(45, 88 - (elapsed * 0.25) % 40);
+      }
+      else if (currentMode === 'alert') {
+        alertTimer += dt;
+        displaySpeed = 4.2;
+        const intrudeTarget = new THREE.Vector3(6, 0.2, -3);
+        boatGroup.position.lerp(intrudeTarget, dt * 0.6);
+        boatGroup.lookAt(intrudeTarget.x - 5, 0.2, intrudeTarget.z - 2);
+        boatGroup.userData.alertRingMat.opacity = 0.45 + Math.sin(elapsed * 8) * 0.35;
+
+        if (alertTimer < 4.5) {
+          const trackPos = new THREE.Vector3(boatGroup.position.x - 4, -6.5, boatGroup.position.z + 5);
+          rovGroup.position.lerp(trackPos, dt * 2.2);
+          rovGroup.lookAt(boatGroup.position.x, 0, boatGroup.position.z);
+        } else if (alertTimer < 8.5) {
+          const relayPos = new THREE.Vector3(BUOY_POS.x, -3.2, BUOY_POS.z);
+          rovGroup.position.lerp(relayPos, dt * 2.5);
+          rovGroup.lookAt(relayPos);
+        } else {
+          alertTimer = 0;
+        }
+      }
+      else if (currentMode === 'swap') {
+        swapTimer += dt;
+        displaySpeed = 1.6;
+        const dockPos = new THREE.Vector3(BUOY_POS.x, -3.3, BUOY_POS.z);
+        if (swapTimer < 3.5) {
+          rovGroup.position.lerp(dockPos, dt * 2.2);
+          rovGroup.lookAt(dockPos.x, dockPos.y, dockPos.z - 5);
+          rovBattery = Math.max(15, rovBattery - dt * 0.5);
+        } else if (swapTimer < 7.0) {
+          displaySpeed = 0.0;
+          rovGroup.position.lerp(dockPos, dt * 4);
+          const swapProgress = (swapTimer - 3.5) / 3.5;
+          const liftY = Math.sin(swapProgress * Math.PI) * 2.1;
+          rovParts.battery.position.y = liftY;
+          swapElevator.position.y = -1.2 + liftY * 0.65;
+          if (swapProgress > 0.5) {
+            rovBattery = 100;
+            buoyBatterySlots[2].mat.color.setHex(0x10b981);
+            buoyBatterySlots[2].mat.emissive.setHex(0x10b981);
+          }
+        } else if (swapTimer < 10.5) {
+          const departPos = new THREE.Vector3(BUOY_POS.x + 8, -10, BUOY_POS.z + 6);
+          rovGroup.position.lerp(departPos, dt * 1.8);
+          rovGroup.lookAt(departPos);
+          rovParts.battery.position.y = 0;
+          swapElevator.position.y = -1.2;
+        } else {
+          swapTimer = 0;
+          rovBattery = 18;
+          buoyBatterySlots[2].mat.color.setHex(0xf59e0b);
+          buoyBatterySlots[2].mat.emissive.setHex(0xf59e0b);
+        }
+      }
+      else if (currentMode === 'pilot') {
+        // Manual AUV 6-DOF Physics
+        const turnInput = (pilotInput.left ? 1 : 0) - (pilotInput.right ? 1 : 0);
+        rovYawVelocity += (turnInput * 2.1 - rovYawVelocity) * dt * 6;
+        rovGroup.rotation.y += rovYawVelocity * dt;
+
+        const surgeInput = (pilotInput.forward ? 1 : 0) - (pilotInput.backward ? 1 : 0);
+        const heaveInput = (pilotInput.up ? 1 : 0) - (pilotInput.down ? 1 : 0);
+
+        const forwardVec = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), rovGroup.rotation.y);
+        const desiredVel = forwardVec.multiplyScalar(surgeInput * 11.5);
+        desiredVel.y = heaveInput * 6.5;
+
+        rovVelocity.lerp(desiredVel, dt * 4.5);
+        rovGroup.position.addScaledVector(rovVelocity, dt);
+
+        // Clamp within bay boundaries (Water surface y = -1.2 to seabed y = -19.5)
+        rovGroup.position.x = Math.max(-45, Math.min(20, rovGroup.position.x));
+        rovGroup.position.z = Math.max(-35, Math.min(35, rovGroup.position.z));
+        rovGroup.position.y = Math.max(-19.5, Math.min(-1.2, rovGroup.position.y));
+
+        // Subtle pitch & roll banking
+        rovGroup.rotation.x = THREE.MathUtils.lerp(rovGroup.rotation.x, -heaveInput * 0.18 + surgeInput * 0.05, dt * 5);
+        rovGroup.rotation.z = THREE.MathUtils.lerp(rovGroup.rotation.z, -rovYawVelocity * 0.14, dt * 5);
+
+        displaySpeed = (rovVelocity.length() * 0.45).toFixed(1);
+        updatePilotScanTargets();
+      }
+
+      // 7. Exploded View Interpolation
+      const targetExplode = currentMode === 'exploded' ? 1 : 0;
+      explodedFactor += (targetExplode - explodedFactor) * dt * 4.5;
+      rovParts.hullTop.position.y = explodedFactor * 1.45;
+      rovParts.hullBottom.position.y = -explodedFactor * 1.15;
+      rovParts.frontSonar.position.z = explodedFactor * 1.55;
+      rovParts.bottomSonar.position.y = -0.88 - explodedFactor * 1.65;
+      rovParts.thrusters.scale.setScalar(1 + explodedFactor * 0.32);
+      if (currentMode !== 'swap') {
+        rovParts.battery.position.y = explodedFactor * 0.15;
+      }
+
+      const battColor = rovBattery < 30 ? 0xf59e0b : 0x10b981;
+      rovParts.batteryMat.color.setHex(battColor);
+      rovParts.batteryMat.emissive.setHex(battColor);
+
+      // 8. Animate Marine Biota (Fish Schools, Turtles, Manta Rays, Jellyfish, Kelp)
+      kelpBlades.forEach(k => {
+        k.mesh.rotation.z = Math.sin(elapsed * 1.8 + k.phase) * 0.18;
+      });
+
+      fishSchools.forEach(sc => {
+        const t = elapsed * sc.speed + sc.offset;
+        sc.group.position.x = sc.baseCenter.x + Math.cos(t) * 3.8;
+        sc.group.position.z = sc.baseCenter.z + Math.sin(t) * 3.8;
+        sc.group.rotation.y = -t;
+
+        sc.fishes.forEach(f => {
+          f.tail.rotation.y = Math.sin(elapsed * 11 + f.phase) * 0.48;
+        });
+
+        const dist = sc.group.position.distanceTo(rovGroup.position);
+        const locked = (dist < 14 && currentMode === 'patrol') || (activePilotTarget && activePilotTarget.ringMat === sc.ringMat);
+        sc.ringMat.opacity += ((locked ? 0.72 : 0.0) - sc.ringMat.opacity) * dt * 5;
+      });
+
+      seaTurtles.forEach(st => {
+        const a = elapsed * st.speed + st.phase;
+        st.group.position.set(
+          st.center.x + Math.cos(a) * st.radius,
+          st.center.y + Math.sin(elapsed * 1.1 + st.phase) * 0.7,
+          st.center.z + Math.sin(a) * st.radius
+        );
+        st.group.rotation.y = -a;
+        const flap = Math.sin(elapsed * 4.2 + st.phase) * 0.42;
+        st.flipperL.rotation.z = flap;
+        st.flipperR.rotation.z = -flap;
+        const locked = activePilotTarget && activePilotTarget.ringMat === st.ringMat;
+        st.ringMat.opacity += ((locked ? 0.75 : 0.0) - st.ringMat.opacity) * dt * 5;
+      });
+
+      mantaRays.forEach(mr => {
+        const a = elapsed * mr.speed + mr.phase;
+        mr.group.position.set(
+          mr.center.x + Math.cos(a) * mr.radius,
+          mr.center.y + Math.sin(elapsed * 0.9 + mr.phase) * 0.5,
+          mr.center.z + Math.sin(a) * mr.radius
+        );
+        mr.group.rotation.y = -a;
+        const pos = mr.wingGeo.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i);
+          pos.setY(i, Math.sin(elapsed * 4.5 + Math.abs(x) * 1.4) * Math.abs(x) * 0.24);
+        }
+        pos.needsUpdate = true;
+        const locked = activePilotTarget && activePilotTarget.ringMat === mr.ringMat;
+        mr.ringMat.opacity += ((locked ? 0.75 : 0.0) - mr.ringMat.opacity) * dt * 5;
+      });
+
+      jellyfishes.forEach(jf => {
+        jf.group.position.y = jf.baseY + Math.sin(elapsed * 1.6 + jf.phase) * 1.2;
+        const pulse = 1 + Math.sin(elapsed * 3.2 + jf.phase) * 0.14;
+        jf.group.scale.set(pulse, 1 / pulse, pulse);
+      });
+
+      // 9. Wireless Data Packets & Shore Beacon
+      const packetColor = isAlert ? 0xef4444 : 0x38bdf8;
+      dataLineMat.color.setHex(packetColor);
+      const pktSpeed = isAlert ? 0.65 : 0.28;
+      dataPackets.forEach(p => {
+        p.t = (p.t + dt * pktSpeed) % 1;
+        p.mesh.position.copy(dataCurve.getPointAt(p.t));
+        p.mat.color.setHex(packetColor);
+      });
+
+      if (isAlert) {
+        const flash = Math.sin(elapsed * 12) > 0;
+        shoreBeaconMat.color.setHex(flash ? 0xef4444 : 0x450a0a);
+        shoreBeaconLight.color.setHex(0xef4444);
+        shoreBeaconLight.intensity = flash ? 3.5 : 0.3;
+      } else {
+        shoreBeaconMat.color.setHex(0x38bdf8);
+        shoreBeaconLight.color.setHex(0x38bdf8);
+        shoreBeaconLight.intensity = 1.8;
+      }
+
+      // 10. Camera Control (Chase Camera in Pilot Mode or Preset Lerp)
+      if (currentMode === 'pilot' && pilotChaseCam) {
+        const backOffset = new THREE.Vector3(0, 3.6, -10.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), rovGroup.rotation.y);
+        const desiredCam = rovGroup.position.clone().add(backOffset);
+        desiredCam.y = Math.max(-19, desiredCam.y);
+        camera.position.lerp(desiredCam, dt * 5.5);
+        const lookAhead = new THREE.Vector3(0, 0.4, 5).applyAxisAngle(new THREE.Vector3(0, 1, 0), rovGroup.rotation.y).add(rovGroup.position);
+        controls.target.lerp(lookAhead, dt * 6);
+      } else if (cameraPreset === 'rov' || cameraPreset === 'rov_close') {
+        const pScale = getPortraitScale();
+        const baseDist = cameraPreset === 'rov_close' ? 7.5 : 11;
+        const dist = baseDist * (pScale > 1 ? pScale * 0.92 : 1);
+        const desiredPos = new THREE.Vector3(rovGroup.position.x + dist, rovGroup.position.y + 3, rovGroup.position.z + dist);
+        if (isCameraLerping) camera.position.lerp(desiredPos, dt * 3.5);
+        controls.target.lerp(rovGroup.position, dt * 4);
+      } else if (isCameraLerping) {
+        camera.position.lerp(targetCamPos, dt * 3.2);
+        controls.target.lerp(targetLookAt, dt * 3.2);
+        if (camera.position.distanceTo(targetCamPos) < 0.2) isCameraLerping = false;
+      }
+      controls.update();
+
+      // 11. Update Telemetry Metrics & Echogram
+      document.getElementById('val-depth').textContent = Math.max(0, -rovGroup.position.y * 2).toFixed(1);
+      document.getElementById('val-speed').textContent = Number(displaySpeed).toFixed(1);
+      const battInt = Math.round(rovBattery);
+      const battEl = document.getElementById('val-battery');
+      const battBar = document.getElementById('bar-battery');
+      battEl.textContent = `${battInt}%`;
+      battBar.style.width = `${battInt}%`;
+      battEl.className = `text-xs sm:text-sm font-bold font-mono ${battInt < 30 ? 'text-amber-400' : 'text-emerald-400'}`;
+      battBar.className = `h-full transition-all duration-300 ${battInt < 30 ? 'bg-amber-400' : 'bg-emerald-400'}`;
+
+      updateEchogram();
+      updateSceneLabels();
+      updateExplodedCallouts();
+
+      renderer.render(scene, camera);
+    }
+
+    function onWindowResize() {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.fov = aspect < 0.75 ? 58 : 48;
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+  </script>
+</body>
+</html>
