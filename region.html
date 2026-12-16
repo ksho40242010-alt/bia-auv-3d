@@ -1,780 +1,809 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <link rel="icon" href="data:,">
-  <title>海洋監測 · 太平洋／大西洋區域總控</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="vendor/leaflet.css">
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      background: #030c17; color: #dff1ff;
-      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
-      user-select: none;
-    }
-    #map {
-      position: fixed; inset: 0; z-index: 0;
-      background:
-        radial-gradient(1200px 700px at 55% 42%, rgba(18,80,120,.42), transparent 70%),
-        radial-gradient(900px 600px at 15% 80%, rgba(7,45,74,.35), transparent 65%),
-        #030c17;
-    }
-    #map.zoom-far .st-label { opacity: 0; }
-    #map.zoom-far .vessel-node, #map.zoom-far .v-label { display: none; }
-    .leaflet-container { background: transparent !important; font-family: 'Inter','Noto Sans TC',sans-serif; }
-    .leaflet-control-attribution { background: rgba(2,10,21,.6) !important; color: #5b7f9e !important; font-size: 9px; }
-    .leaflet-control-attribution a { color: #7dd3fc !important; }
-    .leaflet-bar a { background: #071a2e !important; color: #7dd3fc !important; border-color: rgba(56,189,248,.25) !important; }
-    .leaflet-bar a:hover { background: #0b2a46 !important; color: #fff !important; }
-    .leaflet-control-scale-line { background: rgba(2,10,21,.6) !important; border-color: rgba(56,189,248,.35) !important; color: #7fb6d6 !important; font-size: 9px; }
-    .leaflet-bottom.leaflet-right { right: 326px; bottom: 8px; }
-    .leaflet-tooltip {
-      background: rgba(3,16,30,.96) !important; border: 1px solid rgba(56,189,248,.35) !important;
-      color: #dff1ff !important; font-size: 10px !important; border-radius: 8px !important;
-      box-shadow: 0 8px 24px rgba(0,0,0,.5) !important; padding: 6px 8px !important;
-    }
-    .leaflet-tooltip-top:before { border-top-color: rgba(56,189,248,.35) !important; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:,">
+<title>海洋監測 · 太平洋／大西洋區域總控</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #030b15; color: #dff1ff; font-family: 'Inter','Noto Sans TC',system-ui,sans-serif; user-select: none; }
+  #bg { position: fixed; inset: 0; z-index: 0; background:
+      radial-gradient(1200px 700px at 50% 40%, rgba(15,66,102,.34), transparent 70%),
+      radial-gradient(900px 600px at 85% 95%, rgba(7,42,70,.3), transparent 65%), #030b15; }
 
-    .glass {
-      background: rgba(4,17,32,.86);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(56,189,248,.2);
-      box-shadow: 0 14px 40px rgba(0,0,0,.45);
-    }
+  /* ---------- top bar ---------- */
+  header#topbar {
+    position: relative; z-index: 50; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 14px;
+    background: linear-gradient(180deg, rgba(4,14,26,.97), rgba(4,14,26,.86));
+    border-bottom: 1px solid rgba(56,189,248,.16); backdrop-filter: blur(14px);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .brand-badge { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; background: linear-gradient(135deg, rgba(34,211,238,.3), rgba(8,89,120,.55)); border: 1px solid rgba(34,211,238,.55); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(34,211,238,.22); }
+  .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  .brand-sub { font-size: 8px; color: #5f96b8; letter-spacing: .18em; white-space: nowrap; margin-top: 1px; }
+  .tabs { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: rgba(2,12,24,.8); border: 1px solid rgba(56,189,248,.16); }
+  .tab { font-size: 10.5px; font-weight: 700; padding: 6px 10px; border-radius: 8px; color: #7fb6d6; border: 1px solid transparent; cursor: pointer; transition: all .18s; white-space: nowrap; background: transparent; }
+  .tab:hover { color: #dff6ff; background: rgba(56,189,248,.1); }
+  .tab.active { color: #fff; background: rgba(14,165,233,.32); border-color: rgba(56,189,248,.55); box-shadow: 0 0 16px rgba(34,211,238,.2); }
+  .tab small { color: #5f96b8; font-weight: 600; font-size: 9px; }
+  .tools { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+  .hbtn { font-size: 10.5px; font-weight: 700; padding: 6px 9px; border-radius: 8px; background: rgba(7,26,46,.85); border: 1px solid rgba(56,189,248,.22); color: #9bd8f5; cursor: pointer; transition: all .18s; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .hbtn:hover { color: #fff; border-color: rgba(56,189,248,.65); background: rgba(14,72,116,.7); }
+  .hbtn:disabled { opacity: .45; cursor: default; }
+  .live { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 700; color: #4ade80; white-space: nowrap; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #22c55e; animation: blink 1.7s infinite; }
+  .clock { text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .clock .u { font-size: 11px; font-weight: 700; color: #e0f7ff; letter-spacing: .04em; }
+  .clock .l { font-size: 8.5px; color: #5f96b8; }
+  .lang { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(2,12,24,.85); border: 1px solid rgba(56,189,248,.2); }
+  .lang button { font-size: 9.5px; font-weight: 700; padding: 4px 7px; border-radius: 6px; border: none; background: transparent; color: #7fb6d6; cursor: pointer; }
+  .lang button.on { background: rgba(14,165,233,.38); color: #fff; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 
-    /* ---------- top bar ---------- */
-    #topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1100; height: 54px;
-      display: flex; align-items: center; gap: 12px; padding: 0 14px;
-      background: linear-gradient(180deg, rgba(3,12,23,.96), rgba(3,12,23,.78));
-      border-bottom: 1px solid rgba(56,189,248,.18);
-      backdrop-filter: blur(14px);
-    }
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .brand-badge {
-      width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
-      background: linear-gradient(135deg, rgba(34,211,238,.3), rgba(8,89,120,.55));
-      border: 1px solid rgba(34,211,238,.55);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 20px rgba(34,211,238,.22);
-    }
-    .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
-    .brand-sub { font-size: 8px; color: #5f96b8; letter-spacing: .18em; white-space: nowrap; margin-top: 1px; }
-    .tabs { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: rgba(2,12,24,.8); border: 1px solid rgba(56,189,248,.16); }
-    .tab {
-      font-size: 10.5px; font-weight: 700; padding: 6px 10px; border-radius: 8px; color: #7fb6d6;
-      border: 1px solid transparent; cursor: pointer; transition: all .18s; white-space: nowrap; background: transparent;
-    }
-    .tab:hover { color: #dff6ff; background: rgba(56,189,248,.1); }
-    .tab.active { color: #fff; background: rgba(14,165,233,.32); border-color: rgba(56,189,248,.55); box-shadow: 0 0 16px rgba(34,211,238,.2); }
-    .tab small { color: #5f96b8; font-weight: 600; font-size: 9px; }
-    .hbtn {
-      font-size: 10.5px; font-weight: 700; padding: 6px 9px; border-radius: 8px;
-      background: rgba(7,26,46,.85); border: 1px solid rgba(56,189,248,.22); color: #9bd8f5;
-      cursor: pointer; transition: all .18s; white-space: nowrap; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .hbtn:hover { color: #fff; border-color: rgba(56,189,248,.65); background: rgba(14,72,116,.7); }
-    .hbtn:disabled { opacity: .45; cursor: default; }
-    .hbtn.red { color: #fca5a5; border-color: rgba(239,68,68,.45); background: rgba(69,10,10,.45); }
-    .hbtn.red:hover { background: rgba(127,29,29,.65); color: #fff; }
-    .live { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 700; color: #4ade80; white-space: nowrap; }
-    .live i { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #22c55e; animation: blink 1.7s infinite; }
-    .clock { text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; }
-    .clock .u { font-size: 11px; font-weight: 700; color: #e0f7ff; letter-spacing: .04em; }
-    .clock .l { font-size: 8.5px; color: #5f96b8; }
-    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  /* ---------- app grid ---------- */
+  #app { position: relative; z-index: 10; height: calc(100vh - 54px); padding: 10px 12px 12px; display: grid; grid-template-columns: 296px 1fr 336px; gap: 10px; }
+  .glass { background: rgba(4,17,32,.88); border: 1px solid rgba(56,189,248,.18); box-shadow: 0 14px 40px rgba(0,0,0,.42); border-radius: 16px; }
+  #left, #right { overflow: hidden; display: flex; flex-direction: column; padding: 12px; min-height: 0; }
+  #right { overflow-y: auto; display: block; }
+  #left::-webkit-scrollbar, #right::-webkit-scrollbar, #station-list::-webkit-scrollbar, .scroll::-webkit-scrollbar { width: 4px; }
+  #right::-webkit-scrollbar-thumb, #station-list::-webkit-scrollbar-thumb, .scroll::-webkit-scrollbar-thumb { background: rgba(56,189,248,.3); border-radius: 4px; }
 
-    /* ---------- panels ---------- */
-    #left {
-      position: fixed; top: 66px; left: 12px; bottom: 12px; width: 272px; z-index: 1000;
-      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; overflow: hidden;
-    }
-    #right {
-      position: fixed; top: 66px; right: 12px; bottom: 12px; width: 312px; z-index: 1000;
-      border-radius: 16px; padding: 12px; overflow-y: auto; overflow-x: hidden;
-    }
-    #right::-webkit-scrollbar, #station-list::-webkit-scrollbar { width: 4px; }
-    #right::-webkit-scrollbar-thumb, #station-list::-webkit-scrollbar-thumb { background: rgba(56,189,248,.3); border-radius: 4px; }
-    .ptitle { font-size: 9px; font-weight: 700; letter-spacing: .16em; color: #6fb2d2; text-transform: uppercase; }
-    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 8px 0 10px; }
-    .kpi { background: rgba(6,24,44,.72); border: 1px solid rgba(56,189,248,.16); border-radius: 10px; padding: 8px 9px; position: relative; overflow: hidden; }
-    .kpi:after { content:''; position:absolute; right:-10px; top:-10px; width:42px; height:42px; border-radius:50%; background: radial-gradient(circle, rgba(34,211,238,.14), transparent 70%); }
-    .kpi .n { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; color: #e6f8ff; }
-    .kpi .n small { font-size: 9px; color: #5f8ca6; font-weight: 600; margin-left: 2px; }
-    .kpi .k { font-size: 8.5px; color: #6f9fba; margin-top: 3px; }
-    .kpi.fish .n { color: #6ee7b7; }
-    .kpi.vessel .n { color: #93c5fd; }
-    .kpi.alert .n { color: #fca5a5; }
-    .kpi.alert { border-color: rgba(239,68,68,.4); background: rgba(48,10,12,.5); }
+  .ptitle { font-size: 9px; font-weight: 700; letter-spacing: .16em; color: #6fb2d2; text-transform: uppercase; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 8px 0 10px; }
+  .kpi { background: rgba(6,24,44,.72); border: 1px solid rgba(56,189,248,.15); border-radius: 10px; padding: 8px 9px; position: relative; overflow: hidden; }
+  .kpi .n { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; color: #e6f8ff; }
+  .kpi .n small { font-size: 9px; color: #5f8ca6; font-weight: 600; margin-left: 2px; }
+  .kpi .k { font-size: 8.5px; color: #6f9fba; margin-top: 3px; }
+  .kpi.fish .n { color: #6ee7b7; } .kpi.vessel .n { color: #93c5fd; } .kpi.alert { border-color: rgba(239,68,68,.4); background: rgba(48,10,12,.5); } .kpi.alert .n { color: #fca5a5; }
 
-    .subhead { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 6px; }
-    .subhead .count { font-size: 9px; color: #5f8ca6; }
-    #station-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; min-height: 60px; padding-right: 2px; }
-    .st-row {
-      display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 9px; cursor: pointer;
-      background: rgba(5,20,37,.55); border: 1px solid rgba(56,189,248,.1); transition: all .16s;
-    }
-    .st-row:hover { background: rgba(11,42,70,.8); border-color: rgba(56,189,248,.32); }
-    .st-row.active { background: rgba(12,76,112,.45); border-color: rgba(34,211,238,.6); box-shadow: 0 0 14px rgba(34,211,238,.13); }
-    .st-row.alert { border-left: 3px solid #ef4444; background: rgba(55,11,13,.45); }
-    .st-row.alert.active { background: rgba(86,16,18,.55); }
-    .st-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
-    .st-row.alert .st-dot { background: #ef4444; box-shadow: 0 0 9px #ef4444; animation: blink 1.2s infinite; }
-    .st-mm { flex: 1; min-width: 0; }
-    .st-n { font-size: 10.5px; font-weight: 700; color: #e3f5ff; display: flex; align-items: center; gap: 4px; line-height: 1.25; }
-    .st-n span { font-size: 8.5px; color: #5f8ca6; font-weight: 500; font-family: 'Inter', monospace; }
-    .st-e { font-size: 8.5px; color: #6998b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-    .st-tg { font-size: 8.5px; font-weight: 700; padding: 2px 5px; border-radius: 6px; white-space: nowrap; }
-    .tg-ok { color: #7dd3fc; background: rgba(14,165,233,.14); }
-    .tg-red { color: #fca5a5; background: rgba(239,68,68,.2); border: 1px solid rgba(239,68,68,.32); }
-    .side-foot { margin-top: 8px; border-top: 1px solid rgba(56,189,248,.12); padding-top: 7px; font-size: 8.5px; color: #5f8ca6; line-height: 1.5; }
+  .vtabs { display: flex; gap: 4px; margin-bottom: 7px; }
+  .vtab { flex: 1; font-size: 10px; font-weight: 700; padding: 6px; border-radius: 8px; cursor: pointer; border: 1px solid rgba(56,189,248,.15); background: rgba(6,22,40,.55); color: #7fb6d6; }
+  .vtab.on { color: #fff; background: rgba(14,165,233,.3); border-color: rgba(56,189,248,.55); }
+  #view-list, #view-analysis { flex: 1; overflow-y: auto; min-height: 0; padding-right: 2px; }
+  #view-analysis { display: none; }
+  .side-foot { margin-top: 8px; border-top: 1px solid rgba(56,189,248,.12); padding-top: 6px; font-size: 8px; color: #5f8ca6; line-height: 1.55; }
 
-    /* ---------- detail ---------- */
-    .d-head { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 8px; }
-    .d-name { font-size: 15px; font-weight: 800; line-height: 1.2; color: #f2fcff; }
-    .d-en { font-size: 9px; color: #6f9fba; margin-top: 2px; line-height: 1.35; }
-    .pill { font-size: 8.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
-    .pill.ok { color: #4ade80; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.32); }
-    .pill.red { color: #fecaca; background: rgba(239,68,68,.2); border: 1px solid rgba(239,68,68,.5); }
-    .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 9px; }
-    .mx { background: rgba(6,24,44,.65); border: 1px solid rgba(56,189,248,.14); border-radius: 8px; padding: 6px 7px; }
-    .mx .v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: #e8f9ff; }
-    .mx .v small { font-size: 8px; color: #6f9fba; font-weight: 500; margin-left: 1px; }
-    .mx .k { font-size: 8px; color: #6f9fba; margin-top: 1px; }
-    .dsec { border-top: 1px solid rgba(56,189,248,.12); padding-top: 8px; margin-top: 8px; }
-    .dsec:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
-    .dsec-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
-    .dsec-h .t { font-size: 10.5px; font-weight: 700; color: #9de0ff; display: flex; gap: 5px; align-items: center; }
-    .dsec-h .s { font-size: 8.5px; color: #5f8ca6; }
+  #station-list { display: flex; flex-direction: column; gap: 4px; }
+  .st-row { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 9px; cursor: pointer; background: rgba(5,20,37,.55); border: 1px solid rgba(56,189,248,.1); transition: all .16s; }
+  .st-row:hover { background: rgba(11,42,70,.8); border-color: rgba(56,189,248,.32); }
+  .st-row.active { background: rgba(12,76,112,.45); border-color: rgba(34,211,238,.6); }
+  .st-row.alert { border-left: 3px solid #ef4444; background: rgba(55,11,13,.45); }
+  .st-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+  .st-row.alert .st-dot { background: #ef4444; box-shadow: 0 0 9px #ef4444; animation: blink 1.2s infinite; }
+  .st-mm { flex: 1; min-width: 0; }
+  .st-n { font-size: 10.5px; font-weight: 700; color: #e3f5ff; display: flex; align-items: center; gap: 4px; line-height: 1.25; }
+  .st-n span { font-size: 8.5px; color: #5f8ca6; font-weight: 500; font-family: 'Inter',monospace; }
+  .st-e { font-size: 8.5px; color: #6998b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .st-tg { font-size: 8.5px; font-weight: 700; padding: 2px 5px; border-radius: 6px; white-space: nowrap; }
+  .tg-ok { color: #7dd3fc; background: rgba(14,165,233,.14); }
+  .tg-red { color: #fca5a5; background: rgba(239,68,68,.2); border: 1px solid rgba(239,68,68,.32); }
 
-    .sp-row { background: rgba(5,20,37,.5); border: 1px solid rgba(56,189,248,.1); border-radius: 8px; padding: 5px 7px; margin-bottom: 4px; }
-    .sp-top { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
-    .sp-name { font-size: 10px; font-weight: 600; color: #c8f7e3; font-style: italic; }
-    .sp-n { font-size: 9px; color: #6ee7b7; font-family: 'Inter', monospace; }
-    .sp-bar { height: 3px; border-radius: 3px; background: rgba(148,163,184,.16); margin-top: 4px; overflow: hidden; }
-    .sp-bar i { display: block; height: 100%; background: linear-gradient(90deg, #059669, #34d399); border-radius: 3px; }
-    .sp-meta { font-size: 8px; color: #5f8ca6; margin-top: 2px; display: flex; justify-content: space-between; }
+  /* analysis */
+  .an-block { margin-bottom: 11px; }
+  .an-title { font-size: 9.5px; font-weight: 700; color: #9de0ff; margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .an-title small { color: #5f8ca6; font-weight: 500; font-size: 8px; }
+  .bar-row { display: grid; grid-template-columns: 74px 1fr 46px; gap: 5px; align-items: center; font-size: 8.5px; color: #9fc8de; margin-bottom: 4px; }
+  .bar-row .b { height: 7px; border-radius: 4px; background: rgba(148,163,184,.15); overflow: hidden; }
+  .bar-row .b i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg,#0ea5e9,#22d3ee); }
+  .bar-row.fish .b i { background: linear-gradient(90deg,#059669,#34d399); }
+  .bar-row .num { text-align: right; font-family: 'Inter',monospace; color: #cfeaf8; }
+  .stack { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: rgba(148,163,184,.15); margin: 4px 0 6px; }
+  .stack i { height: 100%; display: block; }
+  .stack-lg { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 8px; color: #8fb6cc; }
+  .stack-lg span { display: inline-flex; align-items: center; gap: 4px; }
+  .stack-lg b { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+  .an-note { font-size: 8px; color: #5f8ca6; line-height: 1.5; margin-top: 4px; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat { background: rgba(6,24,44,.6); border: 1px solid rgba(56,189,248,.12); border-radius: 8px; padding: 6px 7px; }
+  .stat .sv { font-size: 12px; font-weight: 800; color: #e6f8ff; font-variant-numeric: tabular-nums; }
+  .stat .sk { font-size: 8px; color: #6f9fba; margin-top: 1px; }
 
-    .v-row { display: flex; gap: 6px; background: rgba(5,20,37,.5); border: 1px solid rgba(56,189,248,.1); border-radius: 8px; padding: 5px 7px; margin-bottom: 4px; }
-    .v-row.susp { border-color: rgba(239,68,68,.45); background: rgba(53,10,12,.45); }
-    .v-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; background: #60a5fa; box-shadow: 0 0 7px #3b82f6; }
-    .v-row.susp .v-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: blink 1s infinite; }
-    .v-b { min-width: 0; flex: 1; }
-    .v-n { font-size: 9.5px; font-weight: 700; color: #e6f5ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .v-m { font-size: 8px; color: #769fbb; margin-top: 1px; line-height: 1.4; }
-    .v-row.susp .v-m { color: #fca5a5; }
-    .v-flag { font-size: 7.5px; font-weight: 700; color: #8fc4df; background: rgba(56,189,248,.12); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
+  /* ---------- map ---------- */
+  #map-wrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,.22); background: radial-gradient(900px 600px at 55% 45%, #0b3552, #041524 70%, #020b14); box-shadow: 0 18px 50px rgba(0,0,0,.5), inset 0 0 80px rgba(2,10,20,.5); min-height: 0; }
+  #map { position: absolute; inset: 0; z-index: 1; background: transparent; }
+  #map::after { content:''; position: absolute; inset: 0; pointer-events: none; z-index: 500; box-shadow: inset 0 0 90px rgba(2,8,16,.75); }
+  #map-wrap.hide-fish .fish-school, #map-wrap.hide-fish .fish-label { display: none !important; }
+  #map-wrap.hide-fish .fish-zone { display: none; }
+  #map-wrap.hide-vessels .vessel-node, #map-wrap.hide-vessels .v-label { display: none !important; }
 
-    .src { background: rgba(7,26,46,.68); border: 1px solid rgba(56,189,248,.18); border-radius: 9px; padding: 6px 8px; }
-    .src-row { padding: 4px 0; border-bottom: 1px dashed rgba(56,189,248,.12); }
-    .src-row:last-of-type { border-bottom: none; }
-    .src-k { font-size: 8px; color: #5f8ca6; letter-spacing: .04em; }
-    .src-v { font-size: 9px; color: #d6efff; font-weight: 600; margin-top: 1px; }
-    .src-v a { color: #7dd3fc; text-decoration: underline; }
-    .src-s { font-size: 7.5px; color: #5a87a1; font-family: 'Inter', monospace; margin-top: 1px; word-break: break-all; }
-    .scene-link { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 7px; padding: 7px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; color: #031a2b; background: linear-gradient(135deg,#38bdf8,#22d3ee); text-decoration: none; }
-    .scene-link:hover { filter: brightness(1.08); }
-    .scene-hint { text-align: center; font-size: 7.5px; color: #5f8ca6; margin-top: 4px; }
+  .leaflet-container { background: transparent !important; font-family: 'Inter','Noto Sans TC',sans-serif; }
+  .leaflet-control-attribution { background: rgba(2,10,21,.55) !important; color: #5b7f9e !important; font-size: 8px; }
+  .leaflet-control-attribution a { color: #7dd3fc !important; }
+  .leaflet-bar { border: none !important; box-shadow: 0 4px 14px rgba(0,0,0,.4) !important; }
+  .leaflet-bar a { background: rgba(5,22,40,.92) !important; color: #8fd4f2 !important; border-color: rgba(56,189,248,.22) !important; width: 28px !important; height: 28px !important; line-height: 28px !important; font-size: 16px !important; }
+  .leaflet-bar a:hover { background: rgba(14,72,116,.9) !important; color: #fff !important; }
+  .leaflet-control-scale-line { background: rgba(2,10,21,.55) !important; border-color: rgba(56,189,248,.35) !important; color: #7fb6d6 !important; font-size: 8px; }
+  .leaflet-tooltip { background: rgba(3,16,30,.97) !important; border: 1px solid rgba(56,189,248,.35) !important; color: #dff1ff !important; font-size: 10px !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,.55) !important; padding: 6px 8px !important; }
+  .leaflet-tooltip-top:before { border-top-color: rgba(56,189,248,.35) !important; }
+  .leaflet-overlay-pane svg { overflow: visible; }
+  path.country { fill: #0d2538; stroke: rgba(84,163,204,.5); stroke-width: .45; filter: drop-shadow(0 0 2px rgba(34,160,210,.10)); }
 
-    /* ---------- alert banner / legend / toast ---------- */
-    #banner {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 1150;
-      display: none; align-items: center; gap: 9px; padding: 7px 12px; border-radius: 11px;
-      background: rgba(67,9,10,.94); border: 1px solid #ef4444; color: #fecaca;
-      font-size: 11px; font-weight: 600; box-shadow: 0 0 34px rgba(239,68,68,.42);
-      max-width: min(620px, calc(100vw - 660px)); cursor: pointer;
-    }
-    #banner.show { display: flex; }
-    .bring { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #f87171; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .bring i { width: 6px; height: 6px; border-radius: 50%; background: #ef4444; animation: blink .9s infinite; }
-    #banner b { font-family: 'Inter', monospace; font-size: 13px; color: #fff; }
-    .bhint { margin-left: auto; color: #fecaca; font-size: 9px; white-space: nowrap; }
+  .ocean-label { font-size: 23px; font-weight: 800; letter-spacing: .46em; color: rgba(125,211,252,.16); white-space: nowrap; pointer-events: none; text-shadow: 0 0 22px rgba(2,10,21,.9); }
 
-    #legend {
-      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 900;
-      display: flex; align-items: center; gap: 11px; padding: 6px 12px; border-radius: 999px;
-      font-size: 9px; color: #8fc4df; background: rgba(3,14,26,.82); border: 1px solid rgba(56,189,248,.16);
-      backdrop-filter: blur(10px); white-space: nowrap;
-    }
-    .lg { display: inline-flex; align-items: center; gap: 4px; }
-    .lg i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-    .lg.cy i { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
-    .lg.gr i { background: #34d399; box-shadow: 0 0 8px #34d399; }
-    .lg.bl i { background: #60a5fa; box-shadow: 0 0 8px #3b82f6; }
-    .lg.rd i { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  /* markers */
+  .st-node { position: relative; width: 0; height: 0; }
+  .st-core { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #22d3ee; border: 1.5px solid #eaffff; box-shadow: 0 0 12px #22d3ee, 0 0 3px #fff; transition: transform .2s; }
+  .st-ring { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(34,211,238,.55); animation: stPulse 2.8s ease-out infinite; }
+  .st-ring.r2 { animation-delay: 1.4s; }
+  .st-label { position: absolute; top: 11px; left: 0; transform: translateX(-50%); font-size: 8.5px; font-weight: 700; color: #a8ecff; text-shadow: 0 1px 5px #000; white-space: nowrap; pointer-events: none; }
+  .st-node.alert .st-core { background: #ef4444; border-color: #ffe4e4; box-shadow: 0 0 14px #ef4444; }
+  .st-node.alert .st-ring { border-color: rgba(239,68,68,.85); animation-duration: 1.4s; }
+  .st-node.alert .st-label { color: #ffb4b4; }
+  .st-node.selected .st-core { transform: scale(1.35); outline: 2px solid rgba(255,255,255,.85); outline-offset: 2px; }
+  @keyframes stPulse { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
 
-    #toasts { position: fixed; top: 64px; right: 336px; z-index: 2100; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
-    .toast { font-size: 10px; color: #dff6ff; background: rgba(5,25,44,.95); border: 1px solid rgba(56,189,248,.45); border-left: 3px solid #22d3ee; border-radius: 8px; padding: 6px 9px; max-width: 300px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
-    .toast.err { border-color: rgba(239,68,68,.5); border-left-color: #ef4444; color: #fecaca; }
+  .vessel-node { position: relative; width: 0; height: 0; }
+  .vessel-node svg { position: absolute; left: -5px; top: -6.5px; width: 10px; height: 13px; }
+  .vessel-node.legal svg { filter: drop-shadow(0 0 4px rgba(96,165,250,.6)); }
+  .vessel-node.legal svg path { fill: #5f9ff5; stroke: #dbeafe; stroke-width: 1; }
+  .vessel-node.susp svg { filter: drop-shadow(0 0 8px rgba(239,68,68,.95)); animation: suspBlink 1s infinite; }
+  .vessel-node.susp svg path { fill: #ef4444; stroke: #fee2e2; stroke-width: 1.2; }
+  .v-label { position: absolute; left: 8px; top: -2px; font-size: 7.5px; color: #bfdbfe; white-space: nowrap; text-shadow: 0 1px 4px #000; pointer-events: none; }
+  .vessel-node.susp .v-label { color: #fca5a5; font-weight: 700; }
+  @keyframes suspBlink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
 
-    /* ---------- modal ---------- */
-    #modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; background: rgba(1,6,14,.72); backdrop-filter: blur(5px); }
-    #modal.show { display: flex; }
-    .mcard { width: min(700px, 92vw); max-height: 84vh; overflow-y: auto; border-radius: 16px; padding: 16px 18px; }
-    .mcard h3 { font-size: 16px; font-weight: 800; margin: 0 0 2px; color: #f0fbff; }
-    .mcard p { font-size: 10.5px; color: #93c5dc; line-height: 1.6; margin: 5px 0; }
-    .msrc { display: flex; gap: 8px; padding: 7px 0; border-top: 1px solid rgba(56,189,248,.12); }
-    .msrc .ic { width: 25px; height: 25px; border-radius: 8px; background: rgba(14,116,144,.25); border: 1px solid rgba(56,189,248,.3); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
-    .msrc b { font-size: 10.5px; color: #dff4ff; }
-    .msrc small { display: block; font-size: 9px; color: #7aa9c2; line-height: 1.45; margin-top: 1px; }
-    .msrc a { color: #7dd3fc; }
+  .fish-zone { fill: rgba(52,211,153,.07); stroke: rgba(52,211,153,.32); stroke-width: 1; stroke-dasharray: 5 6; }
+  @keyframes zonePulse { 0%,100% { stroke-opacity: .25; } 50% { stroke-opacity: .55; } }
+  .fish-zone { animation: zonePulse 5s ease-in-out infinite; }
+  .fish-marker { transition: transform .9s linear !important; }
+  .fish-school { position: relative; width: 0; height: 0; }
+  .fish-school svg { position: absolute; left: -13px; top: -8px; width: 26px; height: 16px; filter: drop-shadow(0 0 6px rgba(52,211,153,.75)); }
+  .fish-school svg path { fill: #34d399; stroke: rgba(236,255,248,.8); stroke-width: .6; }
+  .fish-label { position: absolute; left: 12px; top: -12px; font-size: 7.5px; color: #a7f3d0; white-space: nowrap; text-shadow: 0 1px 5px #000; pointer-events: none; font-weight: 600; }
 
-    /* ---------- map markers ---------- */
-    .st-node { position: relative; width: 0; height: 0; }
-    .st-core { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #22d3ee; border: 1.5px solid #eaffff; box-shadow: 0 0 12px #22d3ee, 0 0 3px #fff; transition: transform .2s; }
-    .st-ring { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(34,211,238,.6); animation: stPulse 2.8s ease-out infinite; }
-    .st-ring.r2 { animation-delay: 1.4s; }
-    .st-label { position: absolute; top: 11px; left: 0; transform: translateX(-50%); font-size: 8.5px; font-weight: 700; color: #a8ecff; text-shadow: 0 1px 5px #000; white-space: nowrap; pointer-events: none; transition: opacity .2s; }
-    .st-node.alert .st-core { background: #ef4444; border-color: #ffe4e4; box-shadow: 0 0 14px #ef4444; }
-    .st-node.alert .st-ring { border-color: rgba(239,68,68,.85); animation-duration: 1.4s; }
-    .st-node.alert .st-label { color: #ffb4b4; }
-    .st-node.selected .st-core { transform: scale(1.35); outline: 2px solid rgba(255,255,255,.85); outline-offset: 2px; }
-    .st-node.selected .st-label { color: #fff; font-size: 9.5px; }
-    @keyframes stPulse { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+  /* map overlay widgets (inside map frame, never over the data panels) */
+  #map-tools { position: absolute; left: 12px; top: 12px; z-index: 800; display: flex; gap: 5px; flex-wrap: wrap; }
+  .mtool { font-size: 9px; font-weight: 700; padding: 5px 8px; border-radius: 7px; background: rgba(4,18,34,.84); border: 1px solid rgba(56,189,248,.2); color: #8ecdea; cursor: pointer; backdrop-filter: blur(8px); }
+  .mtool.on { color: #fff; background: rgba(14,110,160,.55); border-color: rgba(56,189,248,.6); }
+  #legend { position: absolute; left: 12px; bottom: 10px; z-index: 800; display: flex; align-items: center; gap: 9px; padding: 5px 9px; border-radius: 999px; font-size: 8px; color: #8fc4df; background: rgba(3,14,26,.8); border: 1px solid rgba(56,189,248,.16); backdrop-filter: blur(8px); white-space: nowrap; }
+  .lg { display: inline-flex; align-items: center; gap: 4px; }
+  .lg i { width: 7px; height: 7px; display: inline-block; border-radius: 50%; }
+  .lg.cy i { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+  .lg.gr i { background: #34d399; box-shadow: 0 0 8px #34d399; }
+  .lg.bl i { background: #60a5fa; box-shadow: 0 0 8px #3b82f6; }
+  .lg.rd i { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  #banner { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 850; display: none; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 10px; background: rgba(67,9,10,.94); border: 1px solid #ef4444; color: #fecaca; font-size: 10px; font-weight: 600; box-shadow: 0 0 30px rgba(239,68,68,.4); max-width: 62%; cursor: pointer; }
+  #banner.show { display: flex; }
+  .bring { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #f87171; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .bring i { width: 5px; height: 5px; border-radius: 50%; background: #ef4444; animation: blink .9s infinite; }
+  #banner b { font-family: 'Inter',monospace; font-size: 12px; color: #fff; }
+  #banner .bh { margin-left: auto; font-size: 8.5px; white-space: nowrap; }
+  .leaflet-bottom.leaflet-right { right: 10px; bottom: 30px; }
 
-    .vessel-node { position: relative; width: 0; height: 0; }
-    .vessel-node svg { position: absolute; left: -5.5px; top: -7px; width: 11px; height: 14px; }
-    .vessel-node.legal svg { filter: drop-shadow(0 0 4px rgba(96,165,250,.65)); }
-    .vessel-node.legal svg path { fill: #60a5fa; stroke: #dbeafe; stroke-width: 1; }
-    .vessel-node.susp svg { filter: drop-shadow(0 0 8px rgba(239,68,68,.95)); animation: suspBlink 1s infinite; }
-    .vessel-node.susp svg path { fill: #ef4444; stroke: #fee2e2; stroke-width: 1.2; }
-    .v-label { position: absolute; left: 8px; top: -2px; font-size: 7.5px; color: #bfdbfe; white-space: nowrap; text-shadow: 0 1px 4px #000; pointer-events: none; }
-    .vessel-node.susp .v-label { color: #fca5a5; font-weight: 700; }
-    @keyframes suspBlink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+  /* ---------- right detail ---------- */
+  .d-head { display: flex; align-items: flex-start; gap: 7px; margin-bottom: 7px; }
+  .d-name { font-size: 15px; font-weight: 800; line-height: 1.2; color: #f2fcff; }
+  .d-en { font-size: 9px; color: #6f9fba; margin-top: 2px; line-height: 1.35; }
+  .pill { font-size: 8.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+  .pill.ok { color: #4ade80; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.32); }
+  .pill.red { color: #fecaca; background: rgba(239,68,68,.2); border: 1px solid rgba(239,68,68,.5); }
+  .scene-link { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0 0 8px; padding: 7px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; color: #031a2b; background: linear-gradient(135deg,#38bdf8,#22d3ee); text-decoration: none; }
+  .scene-link:hover { filter: brightness(1.08); }
+  .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+  .mx { background: rgba(6,24,44,.65); border: 1px solid rgba(56,189,248,.13); border-radius: 8px; padding: 5px 6px; }
+  .mx .v { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: #e8f9ff; }
+  .mx .v small { font-size: 7.5px; color: #6f9fba; font-weight: 500; margin-left: 1px; }
+  .mx .k { font-size: 7.5px; color: #6f9fba; margin-top: 1px; }
+  .dsec { border-top: 1px solid rgba(56,189,248,.12); padding-top: 7px; margin-top: 7px; }
+  .dsec:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .dsec-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+  .dsec-h .t { font-size: 10px; font-weight: 700; color: #9de0ff; display: flex; gap: 5px; align-items: center; }
+  .dsec-h .s { font-size: 8px; color: #5f8ca6; }
+  .sp-row, .v-row { background: rgba(5,20,37,.5); border: 1px solid rgba(56,189,248,.1); border-radius: 8px; padding: 5px 7px; margin-bottom: 4px; }
+  .sp-top { display: flex; justify-content: space-between; gap: 6px; }
+  .sp-name { font-size: 9.5px; font-weight: 600; color: #c8f7e3; font-style: italic; }
+  .sp-n { font-size: 8.5px; color: #6ee7b7; font-family: 'Inter',monospace; }
+  .sp-bar { height: 3px; border-radius: 3px; background: rgba(148,163,184,.16); margin-top: 3px; overflow: hidden; }
+  .sp-bar i { display: block; height: 100%; background: linear-gradient(90deg,#059669,#34d399); border-radius: 3px; }
+  .sp-meta { font-size: 7.5px; color: #5f8ca6; margin-top: 2px; display: flex; justify-content: space-between; }
+  .v-row { display: flex; gap: 6px; }
+  .v-row.susp { border-color: rgba(239,68,68,.45); background: rgba(53,10,12,.45); }
+  .v-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; background: #60a5fa; box-shadow: 0 0 7px #3b82f6; }
+  .v-row.susp .v-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: blink 1s infinite; }
+  .v-b { min-width: 0; flex: 1; }
+  .v-n { font-size: 9px; font-weight: 700; color: #e6f5ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-m { font-size: 7.8px; color: #769fbb; margin-top: 1px; line-height: 1.35; }
+  .v-row.susp .v-m { color: #fca5a5; }
+  .v-flag { font-size: 7px; font-weight: 700; color: #8fc4df; background: rgba(56,189,248,.12); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
+  .src { background: rgba(7,26,46,.68); border: 1px solid rgba(56,189,248,.16); border-radius: 9px; padding: 6px 8px; }
+  .src-row { padding: 4px 0; border-bottom: 1px dashed rgba(56,189,248,.12); }
+  .src-row:last-of-type { border-bottom: none; }
+  .src-k { font-size: 7.5px; color: #5f8ca6; letter-spacing: .04em; }
+  .src-v { font-size: 8.8px; color: #d6efff; font-weight: 600; margin-top: 1px; }
+  .src-v a { color: #7dd3fc; text-decoration: underline; }
+  .src-s { font-size: 7.3px; color: #5a87a1; font-family: 'Inter',monospace; margin-top: 1px; word-break: break-all; }
+  .scene-hint { font-size: 7.3px; color: #5f8ca6; margin-top: 3px; text-align: center; }
 
-    .ocean-label { font-size: 20px; font-weight: 800; letter-spacing: .42em; color: rgba(125,211,252,.2); white-space: nowrap; pointer-events: none; text-shadow: 0 0 20px rgba(2,10,21,.9); }
+  /* ---------- modal / toast ---------- */
+  #toasts { position: fixed; top: 62px; right: 14px; z-index: 2100; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+  .toast { font-size: 10px; color: #dff6ff; background: rgba(5,25,44,.96); border: 1px solid rgba(56,189,248,.45); border-left: 3px solid #22d3ee; border-radius: 8px; padding: 6px 9px; max-width: 300px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  .toast.err { border-color: rgba(239,68,68,.5); border-left-color: #ef4444; color: #fecaca; }
+  #modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; background: rgba(1,6,14,.72); backdrop-filter: blur(5px); }
+  #modal.show { display: flex; }
+  .mcard { width: min(700px, 92vw); max-height: 84vh; overflow-y: auto; border-radius: 16px; padding: 16px 18px; }
+  .mcard h3 { font-size: 16px; font-weight: 800; margin: 0 0 2px; color: #f0fbff; }
+  .mcard p { font-size: 10.5px; color: #93c5dc; line-height: 1.6; margin: 5px 0; }
+  .msrc { display: flex; gap: 8px; padding: 7px 0; border-top: 1px solid rgba(56,189,248,.12); }
+  .msrc .ic { width: 25px; height: 25px; border-radius: 8px; background: rgba(14,116,144,.25); border: 1px solid rgba(56,189,248,.3); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+  .msrc b { font-size: 10.5px; color: #dff4ff; }
+  .msrc small { display: block; font-size: 9px; color: #7aa9c2; line-height: 1.45; margin-top: 1px; }
+  .msrc a { color: #7dd3fc; }
 
-    /* ---------- mobile ---------- */
-    #mbar { display: none; }
-    @media (max-width: 1180px) {
-      #left, #right { display: none; }
-      #left.open, #right.open { display: flex; position: fixed; left: 8px; right: 8px; top: auto; bottom: 58px; width: auto; max-height: 58vh; z-index: 1300; border-radius: 16px; }
-      #right.open { display: block; }
-      #mbar { display: flex; position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 1400; gap: 5px; padding: 5px; border-radius: 14px; background: rgba(4,18,34,.95); border: 1px solid rgba(56,189,248,.25); backdrop-filter: blur(12px); }
-      #mbar button { flex: 1; font-size: 10.5px; font-weight: 700; padding: 8px 5px; border-radius: 9px; color: #9bd8f5; background: rgba(8,29,50,.8); border: 1px solid rgba(56,189,248,.18); }
-      #mbar button.active { color: #fff; background: rgba(14,165,233,.32); border-color: rgba(56,189,248,.55); }
-      #legend { display: none; }
-      #banner { top: 60px; left: 8px; right: 8px; transform: none; max-width: none; font-size: 10px; }
-      .bhint { display: none; }
-      #toasts { right: 10px; top: 104px; }
-      .leaflet-bottom.leaflet-right { right: 8px; bottom: 64px; }
-      .brand-sub { display: none; }
-    }
-    @media (max-width: 820px) {
-      #topbar { flex-wrap: wrap; height: auto; padding: 6px 8px; row-gap: 5px; gap: 5px; }
-      .brand { flex: 0 0 auto; }
-      #topbar .spacer { display: none; }
-      .tabs { order: 9; width: 100%; justify-content: center; }
-      .tab { flex: 1; text-align: center; padding: 5px 6px; }
-      .clock .l { display: none; }
-      .hbtn .txt { display: none; }
-      #banner { top: 118px; }
-      #toasts { top: 165px; }
-    }
-    @media (max-width: 520px) {
-      .live { display: none; }
-      .brand-title { font-size: 11.5px; }
-      .hbtn { padding: 5px 7px; }
-    }
-  </style>
+  /* ---------- mobile ---------- */
+  #mbar { display: none; }
+  @media (max-width: 1180px) {
+    #app { grid-template-columns: 1fr; padding: 8px; }
+    #left, #right { display: none; }
+    #left.open, #right.open { display: flex; position: fixed; left: 8px; right: 8px; top: auto; bottom: 58px; width: auto; max-height: 60vh; z-index: 1300; border-radius: 16px; }
+    #right.open { display: block; }
+    #mbar { display: flex; position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 1400; gap: 5px; padding: 5px; border-radius: 14px; background: rgba(4,18,34,.95); border: 1px solid rgba(56,189,248,.25); backdrop-filter: blur(12px); }
+    #mbar button { flex: 1; font-size: 10px; font-weight: 700; padding: 8px 5px; border-radius: 9px; color: #9bd8f5; background: rgba(8,29,50,.8); border: 1px solid rgba(56,189,248,.18); }
+    #mbar button.active { color: #fff; background: rgba(14,165,233,.32); border-color: rgba(56,189,248,.55); }
+    #legend { display: none; }
+    #map-wrap { min-height: calc(100vh - 70px); }
+    .leaflet-bottom.leaflet-right { right: 8px; bottom: 10px; }
+    .brand-sub { display: none; }
+    #banner { max-width: 92%; top: 8px; font-size: 9.5px; }
+    #banner .bh { display: none; }
+  }
+  @media (max-width: 900px) {
+    header#topbar { flex-wrap: wrap; height: auto; padding: 6px 8px; row-gap: 5px; gap: 5px; }
+    #app { height: calc(100vh - 92px); }
+    .tabs { order: 9; width: 100%; justify-content: center; }
+    .tab { flex: 1; text-align: center; padding: 5px 6px; }
+    .clock .l { display: none; }
+    .hbtn .txt { display: none; }
+    .live { display: none; }
+    #map-wrap { min-height: calc(100vh - 108px); }
+  }
+</style>
 </head>
 <body>
-
-<div id="map"></div>
+<div id="bg"></div>
 
 <header id="topbar">
   <div class="brand">
-    <div class="brand-badge">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8"><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="8" stroke-opacity=".45"/></svg>
-    </div>
-    <div>
-      <div class="brand-title">海洋監測 · 太平洋／大西洋區域總控</div>
-      <div class="brand-sub">REGIONAL OCEAN COMMAND · LIVE PUBLIC DATA</div>
-    </div>
+    <div class="brand-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8"><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="8" stroke-opacity=".45"/></svg></div>
+    <div><div class="brand-title" data-i18n="brandTitle">海洋監測 · 太平洋／大西洋區域總控</div><div class="brand-sub" data-i18n="brandSub">REGIONAL OCEAN COMMAND · LIVE PUBLIC DATA</div></div>
   </div>
-
   <div class="tabs">
-    <button class="tab active" data-region="all">全球 <small id="c-all"></small></button>
-    <button class="tab" data-region="pacific">太平洋 <small id="c-pacific"></small></button>
-    <button class="tab" data-region="atlantic">大西洋 <small id="c-atlantic"></small></button>
+    <button class="tab active" data-region="all"><span data-i18n="tabAll">全球</span> <small id="c-all"></small></button>
+    <button class="tab" data-region="pacific"><span data-i18n="tabPacific">太平洋</span> <small id="c-pacific"></small></button>
+    <button class="tab" data-region="atlantic"><span data-i18n="tabAtlantic">大西洋</span> <small id="c-atlantic"></small></button>
   </div>
-
-  <div class="spacer" style="flex:1"></div>
-
-  <div style="display:flex;align-items:center;gap:7px">
-    <span class="live"><i></i>LIVE 真實數據</span>
-    <div class="clock">
-      <div class="u" id="clock-utc">--:--:-- UTC</div>
-      <div class="l" id="clock-local">澳門 --:--:--</div>
-    </div>
-    <button class="hbtn" id="btn-refresh" title="從 Open Waters AIS 重新抓取所選監測站附近的即時 AIS">⟳ <span class="txt">刷新 AIS</span></button>
-    <button class="hbtn" id="btn-src" title="數據來源">ⓘ <span class="txt">數據來源</span></button>
+  <div class="tools">
+    <span class="live"><i></i><span data-i18n="live">LIVE 真實數據</span></span>
+    <div class="clock"><div class="u" id="clock-utc">--:--:-- UTC</div><div class="l" id="clock-local">澳門 --:--:--</div></div>
+    <div class="lang"><button id="lang-zh" class="on">中</button><button id="lang-en">EN</button></div>
+    <button class="hbtn" id="btn-refresh">⟳ <span class="txt" data-i18n="refreshAis">刷新 AIS</span></button>
+    <button class="hbtn" id="btn-src">ⓘ <span class="txt" data-i18n="sources">數據來源</span></button>
   </div>
 </header>
 
-<!-- left panel -->
-<aside id="left" class="glass">
-  <div style="display:flex;align-items:center;justify-content:space-between">
-    <span class="ptitle">Stations · 真實浮標</span>
-    <span id="region-label" style="font-size:9px;color:#5f8ca6"></span>
-  </div>
-  <div class="kpis">
-    <div class="kpi"><div class="n"><span id="k-st">14</span><small>/14</small></div><div class="k">NDBC 監測站</div></div>
-    <div class="kpi fish"><div class="n" id="k-sp">70</div><div class="k">魚種記錄</div></div>
-    <div class="kpi vessel"><div class="n" id="k-vs">160</div><div class="k">AIS 船隻</div></div>
-    <div class="kpi alert"><div class="n" id="k-sus">9</div><div class="k">疑似異常船隻</div></div>
-  </div>
-  <div class="subhead">
-    <span class="ptitle" style="letter-spacing:.1em">Station List</span>
-    <span class="count" id="list-count"></span>
-  </div>
-  <div id="station-list"></div>
-  <div class="side-foot">
-    數據快照：<span id="meta-time">--</span><br>
-    NDBC · Open-Meteo · OBIS · Open Waters AIS
-  </div>
-</aside>
+<div id="app">
+  <aside id="left" class="glass">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span class="ptitle" data-i18n="stations">Stations · 真實浮標</span>
+      <span id="region-label" style="font-size:9px;color:#5f8ca6"></span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="n"><span id="k-st">14</span><small>/14</small></div><div class="k" data-i18n="kpiStations">NDBC 監測站</div></div>
+      <div class="kpi fish"><div class="n" id="k-sp">70</div><div class="k" data-i18n="kpiSpecies">魚種記錄</div></div>
+      <div class="kpi vessel"><div class="n" id="k-vs">160</div><div class="k" data-i18n="kpiVessels">AIS 船隻</div></div>
+      <div class="kpi alert"><div class="n" id="k-sus">9</div><div class="k" data-i18n="kpiSusp">疑似異常船隻</div></div>
+    </div>
+    <div class="vtabs">
+      <button class="vtab on" data-v="list" data-i18n="vtabList">監測站</button>
+      <button class="vtab" data-v="analysis" data-i18n="vtabAnalysis">整合分析</button>
+    </div>
+    <div id="view-list"><div id="station-list"></div></div>
+    <div id="view-analysis"></div>
+    <div class="side-foot"><span data-i18n="snapshot">數據快照</span>：<span id="meta-time">--</span><br><span data-i18n="sourcesShort">NDBC · Open-Meteo · OBIS · Open Waters AIS · Natural Earth</span></div>
+  </aside>
 
-<!-- right panel -->
-<aside id="right" class="glass">
-  <div id="detail"></div>
-</aside>
+  <main id="map-wrap">
+    <div id="map"></div>
+    <div id="map-tools">
+      <button class="mtool on" id="t-fish" data-i18n="layerFish">魚群活動</button>
+      <button class="mtool on" id="t-vessel" data-i18n="layerVessel">AIS 船隻</button>
+      <button class="mtool" id="t-reset" data-i18n="resetView">重置視角</button>
+    </div>
+    <div id="legend">
+      <span class="lg cy"><i></i><span data-i18n="legendStation">NDBC 浮標</span></span>
+      <span class="lg gr"><i></i><span data-i18n="legendFish">魚群活動範圍</span></span>
+      <span class="lg bl"><i></i><span data-i18n="legendVessel">AIS 船隻</span></span>
+      <span class="lg rd"><i></i><span data-i18n="legendSusp">疑似異常</span></span>
+    </div>
+    <div id="banner"><span class="bring"><i></i></span><span><b id="b-count">0</b> <span data-i18n="bannerText">艘疑似異常捕撈船隻（AIS 規則判定）</span></span><span id="b-stations" style="color:#fca5a5;font-weight:500"></span><span class="bh" data-i18n="clickView">點擊查看 →</span></div>
+  </main>
 
-<!-- alert banner -->
-<div id="banner">
-  <span class="bring"><i></i></span>
-  <span><b id="b-count">0</b> 艘疑似異常捕撈船隻（AIS 規則判定）</span>
-  <span id="b-stations" style="color:#fca5a5;font-weight:500"></span>
-  <span class="bhint">點擊查看 →</span>
-</div>
-
-<!-- legend -->
-<div id="legend">
-  <span class="lg cy"><i></i>NDBC 浮標站</span>
-  <span class="lg gr"><i></i>魚種多樣性</span>
-  <span class="lg bl"><i></i>合法 AIS 船隻</span>
-  <span class="lg rd"><i></i>疑似異常（漁船近站）</span>
-  <span style="color:#5f8ca6">放大後顯示船隻</span>
+  <aside id="right" class="glass"><div id="detail"></div></aside>
 </div>
 
 <div id="toasts"></div>
-
 <div id="mbar">
-  <button data-panel="left">☰ 監測站</button>
-  <button data-panel="detail">◎ 單站詳情</button>
-  <button data-panel="close">✕ 收起</button>
+  <button data-panel="left" data-i18n="mStations">☰ 監測站</button>
+  <button data-panel="detail" data-i18n="mDetail">◎ 單站詳情</button>
+  <button data-panel="close" data-i18n="mClose">✕ 收起</button>
 </div>
 
-<div id="modal">
-  <div class="mcard glass">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-      <div>
-        <h3>數據來源 · 全部為真實公開資料</h3>
-        <p style="margin:0;color:#6f9fba;font-size:9.5px">本頁不是造數據：所有數值均於 <span id="modal-time"></span> 從國際公開資料源抓取並快照，AIS 可即時重新抓取。</p>
-      </div>
-      <button id="modal-close" class="hbtn">✕</button>
-    </div>
-
-    <div style="margin-top:10px">
-      <div class="msrc"><div class="ic">🛟</div><div><b>NOAA NDBC 浮標站（14 站）</b><small>真實站位座標、名稱、水溫（WTMP）、氣壓（PRES）、風速（WSPD）、氣溫（ATMP）。資料來自 NDBC realtime2。<br><a href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">ndbc.noaa.gov</a></small></div></div>
-      <div class="msrc"><div class="ic">🌊</div><div><b>Open-Meteo Marine API</b><small>真實海表溫度、浪高、海流速度與方向（模型網格當前值）。<br><a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">open-meteo.com · Marine API</a></small></div></div>
-      <div class="msrc"><div class="ic">🐟</div><div><b>OBIS 海洋生物多樣性資訊系統</b><small>各站 400 km × 400 km 範圍內、2015 年起的 Actinopterygii（輻鰭魚綱）出現記錄；顯示前 5 個物種的學名、記錄數與最近記錄日期。記錄數受調查強度影響，並非魚群生物量。<br><a href="https://obis.org/" target="_blank" rel="noopener">obis.org</a></small></div></div>
-      <div class="msrc"><div class="ic">🚢</div><div><b>Open Waters AIS · 即時 AIS 快照</b><small>真實 AIS 船位（Open Waters AIS / AISHub / aisstream），含 MMSI、船名、船型、航速、航向、目的地、長度。範圍：各站 ±2.2° 內最多 16 艘（≤220 km）。<br><a href="https://ais.openwaters.io/" target="_blank" rel="noopener">ais.openwaters.io</a></small></div></div>
-      <div class="msrc"><div class="ic">🗺</div><div><b>Natural Earth 1:110m 國界</b><small>離線嵌入的世界地圖向量（無需圖磚伺服器，因此一定能顯示）。<br><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">naturalearthdata.com</a></small></div></div>
-    </div>
-
-    <p style="margin-top:9px;color:#fca5a5"><b>「疑似異常」判定規則（非執法結論）：</b> AIS 船型為漁船（type 30）、距監測站 40 km 內，且導航狀態顯示「捕魚中」（nav_status 7）或 0.5–6.0 kn 低速航行，每站最多標記 2 艘。</p>
-    <p style="color:#7aa9c2;font-size:9px">OBIS 記錄數反映全球資料庫在該區的調查密度（例如加州外海達百萬筆、夏威夷遠海較少），不代表實際魚量。原始查詢與站點頁面可在右側「數據來源」逐站打開。</p>
-  </div>
-</div>
+<div id="modal"><div class="mcard glass" id="modal-card"></div></div>
 
 <script src="vendor/leaflet.js"></script>
 <script src="assets/world.js"></script>
 <script src="ocean-data.js"></script>
 <script>
 /* ============================================================
-   REAL DATA: window.OCEAN_STATIONS / window.OCEAN_META
+   i18n
+   ============================================================ */
+const I18N = {
+  zh: {
+    brandTitle:'海洋監測 · 太平洋／大西洋區域總控', brandSub:'REGIONAL OCEAN COMMAND · LIVE PUBLIC DATA',
+    tabAll:'全球', tabPacific:'太平洋', tabAtlantic:'大西洋', live:'LIVE 真實數據', refreshAis:'刷新 AIS', sources:'數據來源',
+    stations:'Stations · 真實浮標', kpiStations:'NDBC 監測站', kpiSpecies:'魚種記錄', kpiVessels:'AIS 船隻', kpiSusp:'疑似異常船隻',
+    vtabList:'監測站', vtabAnalysis:'整合分析', snapshot:'數據快照', sourcesShort:'NDBC · Open-Meteo · OBIS · Open Waters AIS · Natural Earth',
+    layerFish:'魚群活動', layerVessel:'AIS 船隻', resetView:'重置視角', legendStation:'NDBC 浮標', legendFish:'魚群活動範圍', legendVessel:'AIS 船隻', legendSusp:'疑似異常',
+    bannerText:'艘疑似異常捕撈船隻（AIS 規則判定）', clickView:'點擊查看 →', mStations:'☰ 監測站', mDetail:'◎ 單站詳情', mClose:'✕ 收起',
+    normal:'正常', alert:'疑似異常', statusNormal:'正常', statusAlert:'疑似異常', openScene:'開啟單站分析場景', sceneHint:'四場景：聲吶剖面 / 3D 跟隨 / 環境儀表 / AIS 雷達',
+    sst:'海表溫度', wave:'浪高', wind:'風速', pressure:'氣壓', air:'氣溫', current:'海流',
+    aisTitle:'AIS 船隻', speciesTitle:'魚種多樣性（OBIS）', records:'筆', totalRecords:'共', vesselsN:'艘', sourcesTitle:'數據來源', traceable:'可逐項追溯',
+    envData:'環境數據（水溫／氣壓／風／氣溫）', ndbcRealtime:'NDBC realtime2 最新一筆', waveCurrent:'浪高／海表溫度／海流', omMarine:'Open-Meteo Marine API', spatialNow:'當前網格值',
+    fishSource:'魚種多樣性', obisRecords:'OBIS 出現記錄（2015 起）', obisBox:'此站 5° × 5° 方框 · 共', obisCount:'筆 Actinopterygii 記錄',
+    aisSource:'AIS 船隻', aisSnapshot:'Open Waters AIS（即時快照）', refreshed:'已手動刷新', snapshotAt:'快照', kept:'保留',
+    noSpecies:'此範圍暫無 OBIS 魚類記錄', noVessels:'此範圍暫無 AIS 覆蓋（遠海站常見）', moreShow:'艘 / 顯示', updated:'更新',
+    analysisTitle:'區域整合分析', fishHotspots:'魚群活動熱點 TOP 5（OBIS 記錄數）', vesselMix:'AIS 船隻類型分佈', fishSummary:'魚群多樣性摘要', vesselSummary:'AIS 摘要',
+    avgSst:'平均海表溫度', totalFishRec:'魚種記錄總計', richness:'魚種豐富度（站均）', suspRatio:'疑似異常比例', totalVessels:'AIS 船隻總數', topStation:'最活躍魚種站',
+    fishIndex:'魚群活躍指數', noteObis:'OBIS 記錄數反映調查密度，並非魚量；魚群活動範圍由 OBIS 記錄量與真實海流方向推定。', noteAis:'疑似異常為 AIS 規則判定（漁船近站且捕魚中／低速），非執法結論。',
+    modalTitle:'數據來源 · 全部為真實公開資料', modalSub:'本頁不是造數據：所有數值均於 %T 從國際公開資料源抓取並快照，AIS 可按「刷新 AIS」即時重抓。',
+    srcNdbcDesc:'真實站位座標、名稱、水溫（WTMP）、氣壓（PRES）、風速（WSPD）、氣溫（ATMP）。資料來自 NDBC realtime2。',
+    srcOmDesc:'真實海表溫度、浪高、海流速度與方向（模型網格當前值）。',
+    srcObisDesc:'各站 5° × 5° 範圍內、2015 年起的 Actinopterygii（輻鰭魚綱）出現記錄；顯示前 5 個物種的學名、記錄數與最近記錄日期。記錄數受調查強度影響，並非魚群生物量。',
+    srcAisDesc:'真實 AIS 船位（Open Waters AIS / AISHub / aisstream），含 MMSI、船名、船型、航速、航向、目的地、長度。範圍：各站 ±2.2° 內最多 16 艘（≤220 km）。',
+    srcWorldDesc:'離線嵌入的世界地圖向量（無需圖磚伺服器，因此一定能顯示）。',
+    ruleTitle:'「疑似異常」判定規則（非執法結論）：', ruleBody:'AIS 船型為漁船（type 30）、距監測站 40 km 內，且導航狀態顯示「捕魚中」（nav_status 7）或 0.5–6.0 kn 低速航行，每站最多標記 2 艘。',
+    modalFootnote:'OBIS 記錄數反映全球資料庫在該區的調查密度（例如加州外海達百萬筆、夏威夷遠海較少），不代表實際魚量。原始查詢與站點頁面可在右側「數據來源」逐站打開。',
+    fishSchoolLabel:'魚群', heading:'方向', hovering:'徘徊', regionAll:'全球', regionPac:'太平洋', regionAtl:'大西洋', stationsUnit:'站', layerOn:'顯示', layerOff:'隱藏',
+    refreshStart:'抓取中…', refreshOk:'已從 Open Waters AIS 抓取', refreshFail:'AIS 抓取失敗', aisRefreshLabel:'刷新 AIS'
+  },
+  en: {
+    brandTitle:'OCEAN MONITORING · PACIFIC / ATLANTIC COMMAND', brandSub:'REGIONAL OCEAN COMMAND · LIVE PUBLIC DATA',
+    tabAll:'Global', tabPacific:'Pacific', tabAtlantic:'Atlantic', live:'LIVE PUBLIC DATA', refreshAis:'Refresh AIS', sources:'Sources',
+    stations:'Stations · Real Buoys', kpiStations:'NDBC Stations', kpiSpecies:'Fish Species', kpiVessels:'AIS Vessels', kpiSusp:'Suspicious Vessels',
+    vtabList:'Stations', vtabAnalysis:'Analysis', snapshot:'Data snapshot', sourcesShort:'NDBC · Open-Meteo · OBIS · Open Waters AIS · Natural Earth',
+    layerFish:'Fish Activity', layerVessel:'AIS Vessels', resetView:'Reset View', legendStation:'NDBC Buoy', legendFish:'Fish Activity Zone', legendVessel:'AIS Vessel', legendSusp:'Suspicious',
+    bannerText:'suspicious fishing vessels (AIS rule-based)', clickView:'View →', mStations:'☰ Stations', mDetail:'◎ Details', mClose:'✕ Close',
+    normal:'Normal', alert:'Suspicious', statusNormal:'Normal', statusAlert:'Suspicious', openScene:'Open Station Scene', sceneHint:'4 scenes: Sonar Profile / 3D Chase / Instruments / AIS Radar',
+    sst:'SST', wave:'Wave', wind:'Wind', pressure:'Pressure', air:'Air Temp', current:'Current',
+    aisTitle:'AIS Vessels', speciesTitle:'Fish Diversity (OBIS)', records:'rec', totalRecords:'total', vesselsN:'vessels', sourcesTitle:'Data Sources', traceable:'traceable',
+    envData:'Environment (SST / pressure / wind / air)', ndbcRealtime:'NDBC realtime2 latest', waveCurrent:'Wave / SST / ocean current', omMarine:'Open-Meteo Marine API', spatialNow:'current grid value',
+    fishSource:'Fish diversity', obisRecords:'OBIS occurrences (since 2015)', obisBox:'5° × 5° box around station · total', obisCount:'Actinopterygii records',
+    aisSource:'AIS vessels', aisSnapshot:'Open Waters AIS (live snapshot)', refreshed:'manually refreshed', snapshotAt:'snapshot', kept:'kept',
+    noSpecies:'No OBIS fish records in this box', noVessels:'No AIS coverage in range (common offshore)', moreShow:'vessels / showing', updated:'updated',
+    analysisTitle:'Regional Integration Analysis', fishHotspots:'Fish Hotspots TOP 5 (OBIS records)', vesselMix:'AIS Vessel Type Mix', fishSummary:'Fish Diversity Summary', vesselSummary:'AIS Summary',
+    avgSst:'Mean SST', totalFishRec:'Total fish records', richness:'Species richness (mean/station)', suspRatio:'Suspicious share', totalVessels:'Total AIS vessels', topStation:'Top fish station',
+    fishIndex:'Fish Activity Index', noteObis:'OBIS record counts reflect survey effort, not biomass; activity zones are inferred from OBIS counts and real ocean-current direction.', noteAis:'Suspicious = AIS rule (fishing-type vessel near station, fishing/slow), not an enforcement conclusion.',
+    modalTitle:'Data Sources · all real public data', modalSub:'Not synthetic: all values were fetched and snapshotted from international public sources at %T; AIS can be re-fetched live with “Refresh AIS”.',
+    srcNdbcDesc:'Real station coordinates, names, sea temperature (WTMP), pressure (PRES), wind (WSPD), air temperature (ATMP) from NDBC realtime2.',
+    srcOmDesc:'Real sea-surface temperature, wave height, ocean current speed and direction (current model grid values).',
+    srcObisDesc:'Actinopterygii occurrence records since 2015 within 5° × 5° around each station; top 5 species by record count with scientific names, counts and latest dates. Counts reflect survey effort, not biomass.',
+    srcAisDesc:'Real AIS positions (Open Waters AIS / AISHub / aisstream) with MMSI, name, type, speed, course, destination and length. Up to 16 vessels within ±2.2° (≤220 km) per station.',
+    srcWorldDesc:'Offline-embedded world vector map (Natural Earth 1:110m); no tile server required, so it always renders.',
+    ruleTitle:'“Suspicious” rule (not an enforcement conclusion):', ruleBody:'Fishing-type AIS vessel (type 30) within 40 km of a station and either engaged in fishing (nav_status 7) or moving slowly at 0.5–6.0 kn; max 2 flagged per station.',
+    modalFootnote:'OBIS counts reflect global survey density (e.g. millions off California, sparse in remote Hawaii), not actual fish abundance. Per-station source links are in the right panel.',
+    fishSchoolLabel:'Fish school', heading:'Heading', hovering:'Lingering', regionAll:'Global', regionPac:'Pacific', regionAtl:'Atlantic', stationsUnit:'stations', layerOn:'On', layerOff:'Off',
+    refreshStart:'Fetching…', refreshOk:'Fetched from Open Waters AIS', refreshFail:'AIS refresh failed', aisRefreshLabel:'Refresh AIS'
+  }
+};
+let lang = localStorage.getItem('oceanLang') || 'zh';
+if (lang !== 'zh' && lang !== 'en') lang = 'zh';
+let T = I18N[lang];
+
+/* ============================================================
+   data + helpers
    ============================================================ */
 const STATIONS = (window.OCEAN_STATIONS || []).slice();
 const META = window.OCEAN_META || {};
 let map, currentRegion = 'all', selectedId = (STATIONS.find(s => s.vessels.some(v => v.suspicious)) || STATIONS[0] || {}).id;
-const markers = { st: {}, vessels: {} };
-let geoLayer = null;
-const TYPE = { 30:'漁船', 31:'拖曳船', 32:'拖曳船', 33:'挖泥船', 34:'潛水作業船', 35:'軍用船', 36:'帆船', 37:'遊艇', 50:'引水船', 51:'搜救船', 52:'拖船', 53:'港口船', 54:'執法船', 55:'執法船', 58:'醫療船', 60:'客船', 61:'客船', 62:'客船', 63:'客船', 66:'客船', 69:'客船', 70:'貨船', 71:'貨船', 72:'貨船', 73:'貨船', 74:'貨船', 75:'貨船', 76:'貨船', 77:'貨船', 78:'貨船', 79:'貨船', 80:'油輪', 81:'油輪', 82:'油輪', 83:'油輪', 84:'油輪', 85:'油輪', 86:'油輪', 87:'油輪', 88:'油輪', 89:'油輪' };
+let currentView = 'list';
+const markers = { st: {}, vessels: {}, fish: [], zones: [] };
+const TRAILS = {};
+const WRAP = [-360, 0, 360];
+const TYPE_ZH = { 30:'漁船', 31:'拖曳船', 32:'拖曳船', 33:'挖泥船', 34:'潛水作業船', 35:'軍用船', 36:'帆船', 37:'遊艇', 50:'引水船', 51:'搜救船', 52:'拖船', 53:'港口船', 54:'執法船', 55:'執法船', 58:'醫療船', 60:'客船', 61:'客船', 62:'客船', 63:'客船', 66:'客船', 69:'客船', 70:'貨船', 71:'貨船', 72:'貨船', 73:'貨船', 74:'貨船', 75:'貨船', 76:'貨船', 77:'貨船', 78:'貨船', 79:'貨船', 80:'油輪', 81:'油輪', 82:'油輪', 83:'油輪', 84:'油輪', 85:'油輪', 86:'油輪', 87:'油輪', 88:'油輪', 89:'油輪' };
+const TYPE_EN = { 30:'Fishing', 31:'Towing', 32:'Towing', 33:'Dredger', 34:'Diving ops', 35:'Military', 36:'Sailing', 37:'Pleasure', 50:'Pilot', 51:'SAR', 52:'Tug', 53:'Port tender', 54:'Law enforcement', 55:'Law enforcement', 58:'Medical', 60:'Passenger', 61:'Passenger', 62:'Passenger', 63:'Passenger', 66:'Passenger', 69:'Passenger', 70:'Cargo', 71:'Cargo', 72:'Cargo', 73:'Cargo', 74:'Cargo', 75:'Cargo', 76:'Cargo', 77:'Cargo', 78:'Cargo', 79:'Cargo', 80:'Tanker', 81:'Tanker', 82:'Tanker', 83:'Tanker', 84:'Tanker', 85:'Tanker', 86:'Tanker', 87:'Tanker', 88:'Tanker', 89:'Tanker' };
 function typeLabel(t) {
-  if (TYPE[t]) return TYPE[t];
-  if (t >= 60 && t <= 69) return '客船';
-  if (t >= 70 && t <= 79) return '貨船';
-  if (t >= 80 && t <= 89) return '油輪';
-  if (t >= 30 && t <= 39) return '漁船／作業船';
-  return '其他';
+  if (lang === 'zh') { if (TYPE_ZH[t]) return TYPE_ZH[t]; if (t >= 60 && t <= 69) return '客船'; if (t >= 70 && t <= 79) return '貨船'; if (t >= 80 && t <= 89) return '油輪'; if (t >= 30 && t <= 39) return '漁船／作業船'; return '其他'; }
+  if (TYPE_EN[t]) return TYPE_EN[t]; if (t >= 60 && t <= 69) return 'Passenger'; if (t >= 70 && t <= 79) return 'Cargo'; if (t >= 80 && t <= 89) return 'Tanker'; if (t >= 30 && t <= 39) return 'Fishing / work'; return 'Other';
 }
-function num(v) { return (v === null || v === undefined || isNaN(Number(v))) ? null : Number(v); }
-function fmt(v, d) { const n = num(v); return n === null ? '—' : n.toFixed(d === undefined ? 1 : d); }
-function hms(d) { return d.toTimeString().slice(0, 8); }
-function shortName(s) {
-  return (s.name || '').replace(/\s*-\s*\d+NM.*$/i, '').replace(/\s{2,}/g, ' ').replace(/^BUOY\s+/i, '').trim();
+function typeGroup(t) {
+  if (t === 30) return lang === 'zh' ? '漁船' : 'Fishing';
+  if (t >= 70 && t <= 79) return lang === 'zh' ? '貨船' : 'Cargo';
+  if (t >= 80 && t <= 89) return lang === 'zh' ? '油輪' : 'Tanker';
+  if (t >= 60 && t <= 69) return lang === 'zh' ? '客船' : 'Passenger';
+  if (t >= 30 && t <= 59) return lang === 'zh' ? '作業／執法' : 'Work / patrol';
+  return lang === 'zh' ? '其他' : 'Other';
 }
-function regionName(k) { return k === 'pacific' ? '太平洋' : k === 'atlantic' ? '大西洋' : '全球'; }
-function suspCount(s) { return s.vessels.filter(v => v.suspicious).length; }
-function stationAlert(s) { return suspCount(s) > 0; }
+const num = v => (v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+const fmt = (v, d) => { const n = num(v); return n === null ? '—' : n.toFixed(d === undefined ? 1 : d); };
+const hms = d => d.toTimeString().slice(0, 8);
+const shortName = s => (s.name || '').replace(/\s*-\s*\d+NM.*$/i, '').replace(/\s{2,}/g, ' ').replace(/^BUOY\s+/i, '').trim();
+const dispName = s => lang === 'en' ? shortName(s) : (s.nameZh || shortName(s));
+const regionName = k => k === 'pacific' ? T.regionPac : k === 'atlantic' ? T.regionAtl : T.regionAll;
+const suspCount = s => s.vessels.filter(v => v.suspicious).length;
+const stationAlert = s => suspCount(s) > 0;
+const fishIndex = s => Math.max(0, Math.min(100, Math.round(Math.log10((s.speciesTotal || 0) + 1) * 21)));
+const esc = str => String(str == null ? '' : str).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+function toast(text, isErr) { const wrap = document.getElementById('toasts'); const el = document.createElement('div'); el.className = 'toast' + (isErr ? ' err' : ''); el.textContent = text; wrap.appendChild(el); setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; }, 3600); setTimeout(() => el.remove(), 4200); }
+function travelTimeText(s) { const t = META.generatedAt ? new Date(META.generatedAt) : new Date(); return t.toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
 
 /* ============================================================
    MAP
    ============================================================ */
 document.addEventListener('DOMContentLoaded', init);
-
 function init() {
-  initMap();
-  initClock();
-  bindUI();
-  refreshAll();
-
-  STATIONS.forEach(s => { if (STATIONS.indexOf(s) % 1 === 0 && s.id === selectedId) {} });
-  // set selected default detail
-  renderDetail();
-  setTimeout(() => { map.invalidateSize(); fitRegion(currentRegion, false); }, 300);
+  initMap(); initClock(); bindUI(); applyLang();
+  setTimeout(() => { map.invalidateSize(); fitRegion(currentRegion, false); }, 250);
 }
-
+function shiftGeo(geo, delta) {
+  // clone geometry with longitude shift via coordsToLatLng
+  return L.geoJSON(geo, {
+    interactive: false,
+    coordsToLatLng: c => L.latLng(c[1], c[0] + delta),
+    style: () => ({ fillColor: '#0d2538', fillOpacity: 1, color: 'rgba(84,163,204,.5)', weight: 0.45, className: 'country' })
+  });
+}
 function initMap() {
-  map = L.map('map', { center: [15, -120], zoom: 2, minZoom: 2, maxZoom: 8, zoomControl: false, attributionControl: true, worldCopyJump: true });
+  map = L.map('map', {
+    center: [20, -80], zoom: 2, minZoom: 2, maxZoom: 8, zoomControl: false, attributionControl: true,
+    zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 100, wheelDebounceTime: 30,
+    inertia: true, easeLinearity: 0.2, worldCopyJump: false, fadeAnimation: true, markerZoomAnimation: true
+  });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   L.control.scale({ position: 'bottomright', imperial: false }).addTo(map);
 
-  // world vector (real Natural Earth geometry, embedded; no tiles needed)
-  if (window.WORLD_GEO) {
-    geoLayer = L.geoJSON(window.WORLD_GEO, {
-      interactive: false,
-      style: function () {
-        return { fillColor: '#0b2236', fillOpacity: 1, color: 'rgba(64,150,196,.42)', weight: 0.55 };
-      }
-    }).addTo(map);
-  }
+  if (window.WORLD_GEO) { WRAP.forEach(off => shiftGeo(window.WORLD_GEO, off).addTo(map)); }
 
-  // graticule
-  for (let lat = -60; lat <= 60; lat += 30) {
-    L.polyline([[lat, -180], [lat, 180]], { color: '#38bdf8', weight: 0.5, opacity: 0.09, dashArray: '3 7', interactive: false }).addTo(map);
-  }
-  for (let lng = -180; lng <= 180; lng += 30) {
-    L.polyline([[-85, lng], [85, lng]], { color: '#38bdf8', weight: 0.5, opacity: 0.07, dashArray: '3 7', interactive: false }).addTo(map);
-  }
-
+  // subtle graticule across wrapped copies
+  WRAP.forEach(off => {
+    for (let lat = -60; lat <= 60; lat += 30) L.polyline([[lat, -180 + off], [lat, 180 + off]], { color: '#38bdf8', weight: 0.45, opacity: 0.08, dashArray: '3 8', interactive: false }).addTo(map);
+    for (let lng = -180; lng <= 180; lng += 30) L.polyline([[-85, lng + off], [85, lng + off]], { color: '#38bdf8', weight: 0.45, opacity: 0.055, dashArray: '3 8', interactive: false }).addTo(map);
+  });
   [['PACIFIC OCEAN', 2, -148], ['ATLANTIC OCEAN', 22, -38], ['INDIAN OCEAN', -24, 78]].forEach(([t, lat, lng]) => {
-    L.marker([lat, lng], { interactive: false, icon: L.divIcon({ className: '', html: '<div class="ocean-label">' + t + '</div>', iconSize: [0, 0] }) }).addTo(map);
+    WRAP.forEach(off => L.marker([lat, lng + off], { interactive: false, icon: L.divIcon({ className: '', html: '<div class="ocean-label">' + t + '</div>', iconSize: [0, 0] }) }).addTo(map));
   });
 
-  STATIONS.forEach(addStation);
+  STATIONS.forEach(addStationLayers);
   map.on('zoomend', syncZoom);
+  map.on('moveend', syncZoom);
   syncZoom();
-  map.on('click', () => { if (innerWidth <= 1180) closeMobile(); });
 }
-
 function syncZoom() {
   const z = map.getZoom();
-  document.getElementById('map').classList.toggle('zoom-far', z < 5);
+  const wrap = document.getElementById('map-wrap');
+  wrap.classList.toggle('zoom-low', z < 3.75);   // zones only below 3.75
+  wrap.classList.toggle('zoom-mid', z < 4.75);   // labels/vessels need >=4.75
+  // hide fish-school markers + vessel icons below threshold via inline style on nodes
+  document.querySelectorAll('.fish-school, .vessel-node').forEach(el => { el.style.display = z < 3.75 ? 'none' : ''; });
+  document.querySelectorAll('.fish-label, .v-label, .st-label').forEach(el => { el.style.display = z < 4.25 ? 'none' : ''; });
 }
 function stationIcon(s) {
   const cls = (stationAlert(s) ? 'alert ' : '') + (s.id === selectedId ? 'selected' : '');
-  return L.divIcon({
-    className: '', iconSize: [0, 0], iconAnchor: [0, 0],
-    html: '<div class="st-node ' + cls + '"><span class="st-ring"></span><span class="st-ring r2"></span><span class="st-core"></span><span class="st-label">' + (s.nameZh || s.ndbc) + '</span></div>'
-  });
+  return L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="st-node ' + cls + '"><span class="st-ring"></span><span class="st-ring r2"></span><span class="st-core"></span><span class="st-label">' + esc(dispName(s)) + '</span></div>' });
 }
 function vesselIcon(v) {
   const cls = v.suspicious ? 'susp' : 'legal';
   const rot = (v.cog != null ? v.cog : (v.heading != null ? v.heading : 0));
-  return L.divIcon({
-    className: '', iconSize: [0, 0], iconAnchor: [0, 0],
-    html: '<div class="vessel-node ' + cls + '"><svg viewBox="0 0 14 18" style="transform:rotate(' + rot + 'deg)"><path d="M7 1 L13 17 L7 14 L1 17 Z"/></svg><span class="v-label">' + (v.suspicious ? '⚠ ' : '') + (v.name || '').slice(0, 16) + '</span></div>'
-  });
+  return L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="vessel-node ' + cls + '"><svg viewBox="0 0 14 18" style="transform:rotate(' + rot + 'deg)"><path d="M7 1 L13 17 L7 14 L1 17 Z"/></svg><span class="v-label">' + (v.suspicious ? '⚠ ' : '') + esc((v.name || '').slice(0, 16)) + '</span></div>' });
 }
-
-function addStation(s) {
-  // biodiversity halo (size by log of OBIS records, purely indicative)
+function fishIcon(s, heading) {
+  const name = s.species && s.species[0] ? s.species[0].sci : 'Fish';
+  return L.divIcon({ className: 'fish-marker', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="fish-school"><svg viewBox="0 0 26 16" style="transform:rotate(' + heading + 'deg)"><path d="M17 8 C14 3.5 7 3.5 4 8 C7 12.5 14 12.5 17 8 Z M4 8 L0 4.5 L1.5 8 L0 11.5 Z"/><circle cx="12" cy="6.8" r=".7" fill="#062a1e"/></svg><span class="fish-label">' + esc(dispName(s)) + ' · ' + T.fishSchoolLabel + '</span></div>' });
+}
+function addStationLayers(s) {
+  // OBIS-based activity zone (green translucent area) — indicative range, not a real boundary
+  const rec = Math.max(1, s.speciesTotal || 1);
+  const radiusKm = Math.min(650, 90 + Math.log10(rec + 1) * 110);
+  WRAP.forEach(off => {
+    if (s.speciesTotal > 0) {
+      const zone = L.circle([s.lat, s.lng + off], { radius: radiusKm * 1000, className: 'fish-zone', interactive: false, fillOpacity: 0.07, color: 'rgba(52,211,153,.35)', weight: 1, dashArray: '5 6' }).addTo(map);
+      markers.zones.push(zone);
+    }
+  });
+  // station markers (wrapped copies)
+  markers.st[s.id] = WRAP.map(off => {
+    const mk = L.marker([s.lat, s.lng + off], { icon: stationIcon(s), zIndexOffset: 500 }).addTo(map)
+      .on('click', () => selectStation(s.id, true));
+    mk.bindTooltip('<b>' + esc(dispName(s)) + '</b> · ' + s.ndbc + '<br>' + esc(shortName(s)) + '<br><span style="color:#7dd3fc">' + fmt(s.sst) + '°C · ' + T.wave + ' ' + fmt(s.wave) + ' m</span>', { direction: 'top', offset: [0, -8], opacity: .96 });
+    return mk;
+  });
+  // AIS vessel markers (wrapped)
+  markers.vessels[s.id] = [];
+  s.vessels.forEach(v => {
+    WRAP.forEach(off => {
+      const m = L.marker([v.lat, v.lng + off], { icon: vesselIcon(v), zIndexOffset: 350 }).addTo(map).on('click', () => selectStation(s.id, false));
+      m.bindTooltip('<b>' + esc(v.name || '—') + '</b><br>' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn<br>MMSI ' + v.mmsi + '<br>' + (v.suspicious ? '<span style="color:#fca5a5">⚠ AIS</span>' : esc(v.destination || 'AIS')), { direction: 'top', offset: [0, -8], opacity: .96 });
+      markers.vessels[s.id].push(m);
+    });
+  });
+  // fish school marker (one per station, animated around zone) + trail
   if (s.speciesTotal > 0) {
-    const r = 4 + Math.min(8, Math.log10(s.speciesTotal + 1) * 1.3);
-    L.circleMarker([s.lat, s.lng], { radius: r, stroke: false, fillColor: '#34d399', fillOpacity: 0.10, interactive: false }).addTo(map);
+    const heading = (s.currentDir != null ? s.currentDir : (s.windDir != null ? s.windDir : 90));
+    const mk = L.marker([s.lat, s.lng], { icon: fishIcon(s, heading), zIndexOffset: 420, interactive: true }).addTo(map);
+    mk.bindTooltip('<b>' + esc(dispName(s)) + '</b><br>' + T.fishSchoolLabel + ' · ' + T.heading + ' ' + Math.round(heading) + '°<br>' + T.fishIndex + ' ' + fishIndex(s) + ' / 100<br><span style="color:#6ee7b7">' + Number(s.speciesTotal).toLocaleString() + ' ' + T.records + '</span>', { direction: 'top', offset: [0, -8], opacity: .96 });
+    mk.on('click', () => selectStation(s.id, true));
+    const f = { st: s, mk, heading: heading, phase: Math.random() * 6.28, trail: null, points: [] };
+    // trail (shown when zoom >= 4.5)
+    f.trail = L.polyline([], { color: 'rgba(52,211,153,.5)', weight: 1.2, dashArray: '3 4', interactive: false }).addTo(map);
+    markers.fish.push(f);
   }
-  const mk = L.marker([s.lat, s.lng], { icon: stationIcon(s), zIndexOffset: 500 })
-    .addTo(map)
-    .on('click', function () { selectStation(s.id, true); });
-  mk.bindTooltip('<b>' + (s.nameZh || '') + '</b> · ' + s.ndbc + '<br>' + (s.name || '') + '<br><span style="color:#7dd3fc">' + fmt(s.sst) + '°C · 浪 ' + fmt(s.wave) + ' m</span>', { direction: 'top', offset: [0, -8], opacity: 0.96 });
-  markers.st[s.id] = mk;
-
-  markers.vessels[s.id] = s.vessels.map(function (v) {
-    const m = L.marker([v.lat, v.lng], { icon: vesselIcon(v), zIndexOffset: 350 })
-      .addTo(map)
-      .on('click', function () { selectStation(s.id, false); });
-    m.bindTooltip('<b>' + (v.name || '—') + '</b><br>' + typeLabel(v.typeCode) + ' · ' + v.flag + ' · ' + fmt(v.sog) + ' kn<br>MMSI ' + v.mmsi + '<br>' + (v.suspicious ? '<span style="color:#fca5a5">⚠ AIS 規則判定：疑似異常捕撈</span>' : (v.destination ? '→ ' + v.destination : 'AIS 正常')), { direction: 'top', offset: [0, -8], opacity: 0.96 });
-    return m;
-  });
 }
-
 function refreshStationMarkers(s) {
-  if (markers.st[s.id]) markers.st[s.id].setIcon(stationIcon(s));
+  (markers.st[s.id] || []).forEach((mk, i) => mk.setIcon(stationIcon(s)));
 }
 
 /* ============================================================
-   VIEW / REGION
+   FISH MOVEMENT SIMULATION — direction from real ocean current
    ============================================================ */
-function stationsInView() {
-  return STATIONS.filter(function (s) { return currentRegion === 'all' || s.region === currentRegion; });
+function tickFish() {
+  const z = map.getZoom();
+  markers.fish.forEach(f => {
+    const s = f.st;
+    f.phase += 0.045;
+    // lingering loop around station: radius scaled by activity; drift direction = real current dir
+    const R = 0.28 + Math.min(0.45, Math.log10((s.speciesTotal || 1) + 1) * 0.075);
+    const lat = s.lat + Math.cos(f.phase) * R * 0.62 + Math.sin(f.phase * 0.31) * 0.12;
+    const lng = s.lng + Math.sin(f.phase) * R / Math.max(0.35, Math.cos(s.lat * Math.PI / 180));
+    f.mk.setLatLng([lat, lng]);
+    f.heading = (f.heading + (Math.sin(f.phase) > 0 ? 0.4 : -0.4)) % 360;
+    // direction arrow reflects overall drift (current dir), rotated in-place to keep motion smooth
+    if (f.tick === undefined) f.tick = 0;
+    f.tick++;
+    if (f.tick % 4 === 0) {
+      const el = f.mk.getElement();
+      const svg = el && el.querySelector('svg');
+      if (svg) svg.style.transform = 'rotate(' + f.heading + 'deg)';
+    }
+    f.points.push([lat, lng]); if (f.points.length > 16) f.points.shift();
+    f.trail.setLatLngs(z >= 4.25 ? f.points : []);
+  });
 }
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+function stationsInView() { return STATIONS.filter(s => currentRegion === 'all' || s.region === currentRegion); }
 function fitRegion(key, animate) {
-  const list = STATIONS.filter(function (s) { return key === 'all' || s.region === key; });
+  const list = STATIONS.filter(s => key === 'all' || s.region === key);
   if (!list.length) return;
-  const padL = innerWidth > 1180 ? [300, 70] : [10, 100];
-  const padR = innerWidth > 1180 ? [336, 52] : [10, 70];
-  map.fitBounds(L.latLngBounds(list.map(function (s) { return [s.lat, s.lng]; })).pad(0.04), {
-    paddingTopLeft: padL, paddingBottomRight: padR, animate: animate !== false, maxZoom: 4
+  const narrow = innerWidth <= 1180;
+  map.fitBounds(L.latLngBounds(list.map(s => [s.lat, s.lng])).pad(0.06), {
+    paddingTopLeft: narrow ? [14, 28] : [24, 24], paddingBottomRight: narrow ? [14, 56] : [24, 46],
+    animate: animate !== false, maxZoom: 4
   });
 }
 function setRegion(key) {
   currentRegion = key;
-  document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.region === key); });
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.region === key));
   const list = stationsInView();
-  if (!list.some(function (s) { return s.id === selectedId; }) && list.length) selectedId = (list.find(stationAlert) || list[0]).id;
+  if (!list.some(s => s.id === selectedId) && list.length) selectedId = (list.find(stationAlert) || list[0]).id;
   refreshAll();
   fitRegion(key, true);
   if (innerWidth <= 1180) closeMobile();
 }
-
 function selectStation(id, zoom) {
-  const s = STATIONS.find(function (x) { return x.id === id; });
-  if (!s) return;
-  selectedId = id;
-  STATIONS.forEach(refreshStationMarkers);
-  renderDetail();
-  renderList();
-  if (zoom) map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 5), { duration: 0.8 });
+  const s = STATIONS.find(x => x.id === id); if (!s) return;
+  selectedId = id; STATIONS.forEach(refreshStationMarkers);
+  renderDetail(); renderList();
+  if (zoom) map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 4.75), { duration: 0.9 });
   if (innerWidth <= 1180) openMobile('detail');
 }
 
-/* ============================================================
-   UI: KPIs, LIST, BANNER, CLOCK
-   ============================================================ */
 function refreshAll() {
   const list = stationsInView();
-  const species = list.reduce(function (a, s) { return a + (s.species ? s.species.length : 0); }, 0);
-  const vessels = list.reduce(function (a, s) { return a + s.vessels.length; }, 0);
-  const susp = list.reduce(function (a, s) { return a + suspCount(s); }, 0);
   document.getElementById('k-st').textContent = list.length;
   document.querySelector('#k-st').nextElementSibling.textContent = '/' + list.length;
-  document.getElementById('k-sp').textContent = species;
-  document.getElementById('k-vs').textContent = vessels;
-  document.getElementById('k-sus').textContent = susp;
-
-  const all = STATIONS.length;
-  const pa = STATIONS.filter(function (s) { return s.region === 'pacific'; }).length;
-  const at = STATIONS.filter(function (s) { return s.region === 'atlantic'; }).length;
-  document.getElementById('c-all').textContent = '(' + all + ')';
-  document.getElementById('c-pacific').textContent = '(' + pa + ')';
-  document.getElementById('c-atlantic').textContent = '(' + at + ')';
-  document.getElementById('region-label').textContent = regionName(currentRegion) + ' · ' + list.length + ' 站';
-  document.getElementById('list-count').textContent = list.length + ' / ' + all;
-
-  renderList();
-  updateBanner();
-  renderDetail();
+  document.getElementById('k-sp').textContent = list.reduce((a, s) => a + (s.species ? s.species.length : 0), 0);
+  document.getElementById('k-vs').textContent = list.reduce((a, s) => a + s.vessels.length, 0);
+  document.getElementById('k-sus').textContent = list.reduce((a, s) => a + suspCount(s), 0);
+  document.getElementById('c-all').textContent = '(' + STATIONS.length + ')';
+  document.getElementById('c-pacific').textContent = '(' + STATIONS.filter(s => s.region === 'pacific').length + ')';
+  document.getElementById('c-atlantic').textContent = '(' + STATIONS.filter(s => s.region === 'atlantic').length + ')';
+  document.getElementById('region-label').textContent = regionName(currentRegion) + ' · ' + list.length + ' ' + T.stationsUnit;
+  renderList(); renderAnalysis(); updateBanner(); renderDetail();
 }
 
 function renderList() {
-  let list = stationsInView().slice().sort(function (a, b) { return (stationAlert(b) ? 1 : 0) - (stationAlert(a) ? 1 : 0); });
+  const list = stationsInView().slice().sort((a, b) => (Number(stationAlert(b)) - Number(stationAlert(a))) || (b.speciesTotal - a.speciesTotal));
   const el = document.getElementById('station-list');
-  el.innerHTML = list.map(function (s) {
+  el.innerHTML = list.map(s => {
     const sc = suspCount(s);
-    const tag = sc > 0 ? '<span class="st-tg tg-red">⚠ ' + sc + '</span>' : '<span class="st-tg tg-ok">●</span>';
-    return '<div class="st-row ' + (stationAlert(s) ? 'alert ' : '') + (s.id === selectedId ? 'active' : '') + '" data-id="' + s.id + '">' +
-      '<span class="st-dot"></span>' +
-      '<div class="st-mm"><div class="st-n">' + (s.nameZh || s.ndbc) + ' <span>' + s.ndbc + '</span></div>' +
-      '<div class="st-e">' + shortName(s) + '</div></div>' + tag + '</div>';
+    const tag = sc ? '<span class="st-tg tg-red">⚠ ' + sc + '</span>' : '<span class="st-tg tg-ok">●</span>';
+    return '<div class="st-row ' + (stationAlert(s) ? 'alert ' : '') + (s.id === selectedId ? 'active' : '') + '" data-id="' + s.id + '"><span class="st-dot"></span>' +
+      '<div class="st-mm"><div class="st-n">' + esc(dispName(s)) + ' <span>' + s.ndbc + '</span></div><div class="st-e">' + esc(shortName(s)) + ' · ' + T.fishIndex + ' ' + fishIndex(s) + '</div></div>' + tag + '</div>';
   }).join('');
-  el.querySelectorAll('.st-row').forEach(function (row) {
-    row.addEventListener('click', function () { selectStation(row.dataset.id, true); });
-  });
+  el.querySelectorAll('.st-row').forEach(row => row.addEventListener('click', () => selectStation(row.dataset.id, true)));
+}
+
+function renderAnalysis() {
+  const list = stationsInView();
+  const totalRec = list.reduce((a, s) => a + (s.speciesTotal || 0), 0);
+  const richness = list.length ? (list.reduce((a, s) => a + (s.species ? s.species.length : 0), 0) / list.length) : 0;
+  const vessels = list.reduce((a, s) => a + s.vessels.length, 0);
+  const susp = list.reduce((a, s) => a + suspCount(s), 0);
+  const sstList = list.map(s => num(s.sst)).filter(v => v !== null);
+  const avgSst = sstList.length ? sstList.reduce((a, b) => a + b, 0) / sstList.length : null;
+  const top = list.slice().sort((a, b) => (b.speciesTotal || 0) - (a.speciesTotal || 0)).slice(0, 5);
+  const maxRec = Math.max(1, ...top.map(s => s.speciesTotal || 0));
+  const groups = {};
+  list.forEach(s => s.vessels.forEach(v => { const g = typeGroup(v.typeCode); groups[g] = (groups[g] || 0) + 1; }));
+  const gkeys = Object.keys(groups).sort((a, b) => groups[b] - groups[a]);
+  const colors = ['#38bdf8', '#a78bfa', '#fbbf24', '#34d399', '#f472b6', '#94a3b8'];
+  const totalV = Math.max(1, gkeys.reduce((a, k) => a + groups[k], 0));
+  const stack = gkeys.map((k, i) => '<i style="width:' + (groups[k] / totalV * 100).toFixed(1) + '%;background:' + colors[i % colors.length] + '"></i>').join('');
+  const legend = gkeys.map((k, i) => '<span><b style="background:' + colors[i % colors.length] + '"></b>' + esc(k) + ' · ' + groups[k] + '</span>').join('');
+  document.getElementById('view-analysis').innerHTML =
+    '<div class="an-block"><div class="an-title">' + T.fishSummary + '<small>' + totalRec.toLocaleString() + ' ' + T.records + '</small></div>' +
+      '<div class="stat-row"><div class="stat"><div class="sv">' + fmt(avgSst) + '°C</div><div class="sk">' + T.avgSst + '</div></div><div class="stat"><div class="sv">' + richness.toFixed(1) + '</div><div class="sk">' + T.richness + '</div></div>' +
+      '<div class="stat"><div class="sv">' + fishIndex(top[0] || list[0] || {}) + '</div><div class="sk">' + T.fishIndex + ' · ' + esc(dispName(top[0] || list[0] || { nameZh:'—' })) + '</div></div><div class="stat"><div class="sv">' + totalRec.toLocaleString() + '</div><div class="sk">' + T.totalFishRec + '</div></div></div></div>' +
+    '<div class="an-block"><div class="an-title">' + T.fishHotspots + '</div>' + top.map(s =>
+      '<div class="bar-row fish"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(dispName(s)) + '</span><div class="b"><i style="width:' + Math.max(3, Math.round((s.speciesTotal || 0) / maxRec * 100)) + '%"></i></div><span class="num">' + Number(s.speciesTotal || 0).toLocaleString() + '</span></div>').join('') +
+      '<div class="an-note">' + T.noteObis + '</div></div>' +
+    '<div class="an-block"><div class="an-title">' + T.vesselMix + '<small>' + vessels + ' ' + T.vesselsN + '</small></div><div class="stack">' + stack + '</div><div class="stack-lg">' + legend + '</div>' +
+      '<div class="an-note">' + T.noteAis + '</div></div>' +
+    '<div class="an-block"><div class="an-title">' + T.vesselSummary + '</div><div class="stat-row"><div class="stat"><div class="sv">' + vessels + '</div><div class="sk">' + T.totalVessels + '</div></div><div class="stat"><div class="sv">' + (vessels ? Math.round(susp / vessels * 100) : 0) + '%</div><div class="sk">' + T.suspRatio + '</div></div></div></div>';
 }
 
 function updateBanner() {
   const bad = STATIONS.filter(stationAlert);
   const b = document.getElementById('banner');
-  if (bad.length) {
-    b.classList.add('show');
-    document.getElementById('b-count').textContent = bad.reduce(function (a, s) { return a + suspCount(s); }, 0);
-    document.getElementById('b-stations').textContent = bad.map(function (s) { return s.nameZh; }).slice(0, 4).join('、') + (bad.length > 4 ? ' 等' : '');
-  } else b.classList.remove('show');
+  if (bad.length) { b.classList.add('show'); document.getElementById('b-count').textContent = bad.reduce((a, s) => a + suspCount(s), 0); document.getElementById('b-stations').textContent = bad.map(s => dispName(s)).slice(0, 4).join(lang === 'en' ? ', ' : '、') + (bad.length > 4 ? (lang === 'en' ? ' …' : ' 等') : ''); }
+  else b.classList.remove('show');
 }
 
 function initClock() {
-  function tick() {
-    const d = new Date();
-    document.getElementById('clock-utc').textContent = d.toISOString().slice(11, 19) + ' UTC';
-    document.getElementById('clock-local').textContent = '澳門 ' + d.toTimeString().slice(0, 8);
-  }
+  function tick() { const d = new Date(); document.getElementById('clock-utc').textContent = d.toISOString().slice(11, 19) + ' UTC'; document.getElementById('clock-local').textContent = (lang === 'en' ? 'Macau ' : '澳門 ') + d.toTimeString().slice(0, 8); }
   tick(); setInterval(tick, 1000);
-  const mt = META.generatedAt ? new Date(META.generatedAt) : new Date();
-  document.getElementById('meta-time').textContent = mt.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-  document.getElementById('modal-time').textContent = mt.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  document.getElementById('meta-time').textContent = travelTimeText();
 }
 
 /* ============================================================
-   DETAIL PANEL
+   DETAIL
    ============================================================ */
 function sourceList(s) {
   return '<div class="src">' +
-    '<div class="src-row"><div class="src-k">環境數據（水溫／氣壓／風／氣溫）</div><div class="src-v">NOAA NDBC · 站號 <a href="' + s.source.ndbc + '" target="_blank" rel="noopener">' + s.ndbc + '</a></div><div class="src-s">' + (s.obsTime || '—') + ' · realtime2 最新一筆</div></div>' +
-    '<div class="src-row"><div class="src-k">浪高／海表溫度／海流</div><div class="src-v">Open-Meteo Marine API</div><div class="src-s">' + fmt(s.lat, 2) + ', ' + fmt(s.lng, 2) + ' · 當前網格值</div></div>' +
-    '<div class="src-row"><div class="src-k">魚種多樣性</div><div class="src-v">OBIS 出現記錄（2015 起）</div><div class="src-s">此站 5° × 5° 方框 · 共 ' + Number(s.speciesTotal || 0).toLocaleString() + ' 筆 Actinopterygii 記錄</div></div>' +
-    '<div class="src-row"><div class="src-k">AIS 船隻</div><div class="src-v">Open Waters AIS（即時快照）</div><div class="src-s">' + (s.aisUpdated ? ('已手動刷新 ' + s.aisUpdated) : ('快照 ' + (META.generatedAt || '—'))) + ' · 保留 ' + (s.vessels.length) + ' 艘</div></div>' +
+    '<div class="src-row"><div class="src-k">' + T.envData + '</div><div class="src-v">NOAA NDBC · <a href="' + s.source.ndbc + '" target="_blank" rel="noopener">' + s.ndbc + '</a></div><div class="src-s">' + (s.obsTime || '—') + ' · ' + T.ndbcRealtime + '</div></div>' +
+    '<div class="src-row"><div class="src-k">' + T.waveCurrent + '</div><div class="src-v">' + T.omMarine + '</div><div class="src-s">' + fmt(s.lat, 2) + ', ' + fmt(s.lng, 2) + ' · ' + T.spatialNow + '</div></div>' +
+    '<div class="src-row"><div class="src-k">' + T.fishSource + '</div><div class="src-v">' + T.obisRecords + '</div><div class="src-s">' + T.obisBox + ' ' + Number(s.speciesTotal || 0).toLocaleString() + ' ' + T.obisCount + '</div></div>' +
+    '<div class="src-row"><div class="src-k">' + T.aisSource + '</div><div class="src-v">' + T.aisSnapshot + '</div><div class="src-s">' + (s.aisUpdated ? (T.refreshed + ' ' + s.aisUpdated) : (T.snapshotAt + ' ' + (META.generatedAt || '—'))) + ' · ' + T.kept + ' ' + s.vessels.length + '</div></div>' +
     '</div>';
 }
-
 function renderDetail() {
   const el = document.getElementById('detail');
-  const s = STATIONS.find(function (x) { return x.id === selectedId; });
-  if (!s) { el.innerHTML = '<div style="padding:20px;text-align:center;color:#6f9fba">點選監測站</div>'; return; }
-
+  const s = STATIONS.find(x => x.id === selectedId);
+  if (!s) { el.innerHTML = '<div style="padding:20px;text-align:center;color:#6f9fba">—</div>'; return; }
   const sp = (s.species || []);
-  const maxRec = Math.max.apply(null, sp.map(function (x) { return x.records || 0; }).concat([1]));
-  const spRows = sp.length ? sp.map(function (x) {
-    const w = Math.max(6, Math.round((x.records / maxRec) * 100));
-    return '<div class="sp-row"><div class="sp-top"><span class="sp-name">' + x.sci + '</span><span class="sp-n">' + x.records + ' 筆</span></div>' +
-      '<div class="sp-bar"><i style="width:' + w + '%"></i></div>' +
-      '<div class="sp-meta"><span>OBIS 記錄數</span><span>最近 ' + (x.lastSeen || '—') + '</span></div></div>';
-  }).join('') : '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">此方框暫無 OBIS 魚類記錄</div>';
-
-  // vessels: suspicious first, then 7 nearest/moving
-  const vs = s.vessels.slice().sort(function (a, b) { return (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm); }).slice(0, 7);
-  const vRows = vs.length ? vs.map(function (v) {
-    const meta = typeLabel(v.typeCode) + ' · ' + (v.flag || '?') + ' · ' + fmt(v.sog) + ' kn' + (v.destination ? ' → ' + v.destination : '');
-    return '<div class="v-row ' + (v.suspicious ? 'susp' : '') + '">' +
-      '<span class="v-dot"></span><div class="v-b"><div class="v-n">' + (v.suspicious ? '⚠ ' : '') + (v.name || '未命名') + '<span class="v-flag">' + fmt(v.distKm, 0) + ' km</span></div>' +
-      '<div class="v-m">' + meta + '</div><div class="v-m">MMSI ' + v.mmsi + (v.length ? ' · ' + v.length + ' m' : '') + (v.imo ? ' · IMO ' + v.imo : '') + '</div></div></div>';
-  }).join('') : '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">此範圍暫無 AIS 覆蓋（遠海站常見）</div>';
-
+  const maxRec = Math.max(...sp.map(x => x.records || 0), 1);
+  const spRows = sp.length ? sp.map(x => '<div class="sp-row"><div class="sp-top"><span class="sp-name">' + esc(x.sci) + '</span><span class="sp-n">' + x.records + ' ' + T.records + '</span></div><div class="sp-bar"><i style="width:' + Math.max(6, Math.round(x.records / maxRec * 100)) + '%"></i></div><div class="sp-meta"><span>OBIS</span><span>' + (x.lastSeen || '—') + '</span></div></div>').join('') : '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">' + T.noSpecies + '</div>';
+  const vs = s.vessels.slice().sort((a, b) => (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm)).slice(0, 7);
+  const vRows = vs.length ? vs.map(v => '<div class="v-row ' + (v.suspicious ? 'susp' : '') + '"><span class="v-dot"></span><div class="v-b"><div class="v-n">' + (v.suspicious ? '⚠ ' : '') + esc(v.name || '—') + '<span class="v-flag">' + fmt(v.distKm, 0) + ' km</span></div><div class="v-m">' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn' + (v.destination ? ' → ' + esc(v.destination) : '') + '</div><div class="v-m">MMSI ' + v.mmsi + (v.length ? ' · ' + v.length + ' m' : '') + (v.imo ? ' · IMO ' + v.imo : '') + '</div></div></div>').join('') : '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">' + T.noVessels + '</div>';
+  const scene = s.scene || 0;
   el.innerHTML =
-    '<div class="d-head"><div style="flex:1;min-width:0"><div class="d-name">' + (s.nameZh || s.ndbc) + '</div>' +
-    '<div class="d-en">NDBC ' + s.ndbc + ' · ' + s.region.toUpperCase() + ' · ' + fmt(s.lat, 2) + '°, ' + fmt(s.lng, 2) + '°<br>' + shortName(s) + '</div></div>' +
-    '<span class="pill ' + (stationAlert(s) ? 'red' : 'ok') + '">' + (stationAlert(s) ? '⚠ 疑似異常 ' + suspCount(s) : '● 正常') + '</span></div>' +
-
+    '<div class="d-head"><div style="flex:1;min-width:0"><div class="d-name">' + esc(dispName(s)) + '</div><div class="d-en">NDBC ' + s.ndbc + ' · ' + regionName(s.region) + ' · ' + fmt(s.lat, 2) + '°, ' + fmt(s.lng, 2) + '°<br>' + esc(shortName(s)) + '</div></div><span class="pill ' + (stationAlert(s) ? 'red' : 'ok') + '">' + (stationAlert(s) ? '⚠ ' + T.statusAlert + ' ' + suspCount(s) : '● ' + T.statusNormal) + '</span></div>' +
+    '<a class="scene-link" href="station.html?id=' + s.id + '&scene=' + scene + '">' + T.openScene + ' #' + (scene + 1) + ' ↗</a><div class="scene-hint">' + T.sceneHint + '</div>' +
     '<div class="grid6">' +
-      '<div class="mx"><div class="v">' + fmt(s.sst) + '<small>°C</small></div><div class="k">海表溫度</div></div>' +
-      '<div class="mx"><div class="v">' + fmt(s.wave) + '<small>m</small></div><div class="k">浪高</div></div>' +
-      '<div class="mx"><div class="v">' + fmt(s.windSpeed) + '<small>m/s</small></div><div class="k">風速' + (s.windDir != null ? ' ' + Math.round(s.windDir) + '°' : '') + '</div></div>' +
-      '<div class="mx"><div class="v">' + fmt(s.pressure) + '<small>hPa</small></div><div class="k">氣壓</div></div>' +
-      '<div class="mx"><div class="v">' + fmt(s.airTemp) + '<small>°C</small></div><div class="k">氣溫</div></div>' +
-      '<div class="mx"><div class="v">' + fmt(s.currentKmh) + '<small>km/h</small></div><div class="k">海流 ' + (s.currentDir != null ? Math.round(s.currentDir) + '°' : '') + '</div></div>' +
+      '<div class="mx"><div class="v">' + fmt(s.sst) + '<small>°C</small></div><div class="k">' + T.sst + '</div></div>' +
+      '<div class="mx"><div class="v">' + fmt(s.wave) + '<small>m</small></div><div class="k">' + T.wave + '</div></div>' +
+      '<div class="mx"><div class="v">' + fmt(s.windSpeed) + '<small>m/s</small></div><div class="k">' + T.wind + '</div></div>' +
+      '<div class="mx"><div class="v">' + fmt(s.pressure) + '<small>hPa</small></div><div class="k">' + T.pressure + '</div></div>' +
+      '<div class="mx"><div class="v">' + fmt(s.airTemp) + '<small>°C</small></div><div class="k">' + T.air + '</div></div>' +
+      '<div class="mx"><div class="v">' + fmt(s.currentKmh) + '<small>km/h</small></div><div class="k">' + T.current + (s.currentDir != null ? ' ' + Math.round(s.currentDir) + '°' : '') + '</div></div>' +
     '</div>' +
-
-    '<div class="dsec"><div class="dsec-h"><span class="t"><span style="color:#ef4444">●</span> AIS 船隻 <span style="font-weight:500;color:#5f8ca6;font-size:8.5px">' + s.vessels.length + ' 艘 / 顯示 ' + vs.length + '</span></span><span class="s">' + (s.aisUpdated || (META.generatedAt || '').slice(11, 16) + 'Z') + '</span></div>' + vRows + '</div>' +
-
-    '<div class="dsec"><div class="dsec-h"><span class="t"><span style="color:#34d399">●</span> 魚種多樣性（OBIS）</span><span class="s">共 ' + Number(s.speciesTotal || 0).toLocaleString() + ' 筆</span></div>' + spRows + '</div>' +
-
-    '<div class="dsec"><div class="dsec-h"><span class="t">數據來源</span><span class="s">可逐項追溯</span></div>' + sourceList(s) +
-    '<a class="scene-link" href="station.html?id=' + s.id + '&scene=' + s.scene + '">開啟單站分析場景 #' + (s.scene + 1) + ' ↗</a>' +
-    '<div class="scene-hint">四個不同版面：聲吶剖面 / 水下場景 / 環境儀表 / AIS 雷達</div></div>';
+    '<div class="dsec"><div class="dsec-h"><span class="t"><span style="color:#ef4444">●</span> ' + T.aisTitle + ' <span style="font-weight:500;color:#5f8ca6;font-size:8px">' + s.vessels.length + ' ' + T.vesselsN + '</span></span><span class="s">' + (s.aisUpdated || (META.generatedAt || '').slice(11, 16) + 'Z') + '</span></div>' + vRows + '</div>' +
+    '<div class="dsec"><div class="dsec-h"><span class="t"><span style="color:#34d399">●</span> ' + T.speciesTitle + '</span><span class="s">' + T.totalRecords + ' ' + Number(s.speciesTotal || 0).toLocaleString() + ' ' + T.records + '</span></div>' + spRows + '</div>' +
+    '<div class="dsec"><div class="dsec-h"><span class="t">' + T.sourcesTitle + '</span><span class="s">' + T.traceable + '</span></div>' + sourceList(s) + '</div>';
 }
 
 /* ============================================================
-   LIVE AIS REFRESH (client-side, real API)
+   LIVE AIS REFRESH
    ============================================================ */
-function hav(a, b, c, d) {
-  const R = 6371, p1 = a * Math.PI / 180, p2 = c * Math.PI / 180;
-  const dp = (c - a) * Math.PI / 180, dl = (d - b) * Math.PI / 180;
-  const x = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
-}
+function hav(a, b, c, d) { const R = 6371, p1 = a * Math.PI / 180, p2 = c * Math.PI / 180, dp = (c - a) * Math.PI / 180, dl = (d - b) * Math.PI / 180; const x = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 async function refreshAIS() {
-  const s = STATIONS.find(function (x) { return x.id === selectedId; });
-  if (!s) return;
-  const btn = document.getElementById('btn-refresh');
-  btn.disabled = true; btn.textContent = '⟳ 抓取中…';
+  const s = STATIONS.find(x => x.id === selectedId); if (!s) return;
+  const btn = document.getElementById('btn-refresh'); btn.disabled = true; btn.innerHTML = '⟳ <span class="txt">' + T.refreshStart + '</span>';
   try {
-    const box = 2.2;
-    const bbox = [s.lat - box, s.lng - box, s.lat + box, s.lng + box].map(function (n) { return n.toFixed(2); }).join(',');
+    const box = 2.2, bbox = [s.lat - box, s.lng - box, s.lat + box, s.lng + box].map(n => n.toFixed(2)).join(',');
     const res = await fetch('https://ais.openwaters.io/v1/vessels?bbox=' + encodeURIComponent(bbox) + '&max_age=30m', { headers: { 'Accept': 'application/json' } });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const j = await res.json();
-    const list = [];
-    (j.features || []).forEach(function (f) {
-      const c = (f.geometry && f.geometry.coordinates) || [];
-      if (c.length < 2) return;
-      const p = f.properties || {};
-      const d = hav(s.lat, s.lng, c[1], c[0]);
-      if (d > 220) return;
-      list.push({
-        mmsi: String(p.mmsi || f.id || ''), name: (p.name || '未命名').trim(), imo: p.imo || 0, flag: p.flag || '',
-        typeCode: p.type, typeLabel: typeLabel(p.type), length: p.length || 0, sog: p.sog, cog: p.cog,
-        heading: p.heading, navStatus: p.nav_status, destination: (p.destination || '').trim(), seen: p.seen || '',
-        lat: +c[1].toFixed(5), lng: +c[0].toFixed(5), distKm: +d.toFixed(1),
-        suspicious: (p.type === 30 && d < 40 && (p.nav_status === 7 || (p.sog != null && p.sog >= 0.5 && p.sog <= 6)))
-      });
+    const j = await res.json(); const list = [];
+    (j.features || []).forEach(f => {
+      const c = (f.geometry && f.geometry.coordinates) || []; if (c.length < 2) return;
+      const p = f.properties || {}, d = hav(s.lat, s.lng, c[1], c[0]); if (d > 220) return;
+      list.push({ mmsi: String(p.mmsi || f.id || ''), name: (p.name || '—').trim(), imo: p.imo || 0, flag: p.flag || '', typeCode: p.type, length: p.length || 0, sog: p.sog, cog: p.cog, heading: p.heading, navStatus: p.nav_status, destination: (p.destination || '').trim(), seen: p.seen || '', lat: +c[1].toFixed(5), lng: +c[0].toFixed(5), distKm: +d.toFixed(1), suspicious: (p.type === 30 && d < 40 && (p.nav_status === 7 || (p.sog != null && p.sog >= 0.5 && p.sog <= 6))) });
     });
-    list.sort(function (a, b) { return (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm); });
-    let cnt = 0;
-    list.forEach(function (v) { if (v.suspicious) { cnt++; if (cnt > 2) v.suspicious = false; } });
-    s.vessels = list.slice(0, 16);
-    s.aisUpdated = new Date().toISOString().slice(11, 19) + 'Z';
-    // rebuild vessel markers
-    (markers.vessels[s.id] || []).forEach(function (m) { map.removeLayer(m); });
-    markers.vessels[s.id] = s.vessels.map(function (v) {
-      const m = L.marker([v.lat, v.lng], { icon: vesselIcon(v), zIndexOffset: 350 }).addTo(map).on('click', function () { selectStation(s.id, false); });
-      m.bindTooltip('<b>' + (v.name || '—') + '</b><br>' + typeLabel(v.typeCode) + ' · ' + v.flag + ' · ' + fmt(v.sog) + ' kn<br>MMSI ' + v.mmsi, { direction: 'top', offset: [0, -8], opacity: 0.96 });
-      return m;
-    });
-    refreshStationMarkers(s);
-    refreshAll();
-    toast('已從 Open Waters AIS 抓取 ' + s.vessels.length + ' 艘（' + s.aisUpdated + '）');
-  } catch (e) {
-    toast('AIS 抓取失敗：' + e.message + '（請稍後再試）', true);
-  } finally {
-    btn.disabled = false; btn.innerHTML = '⟳ <span class="txt">刷新 AIS</span>';
-  }
-}
-
-function toast(text, isErr) {
-  const wrap = document.getElementById('toasts');
-  const el = document.createElement('div');
-  el.className = 'toast' + (isErr ? ' err' : '');
-  el.textContent = text;
-  wrap.appendChild(el);
-  setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; }, 3600);
-  setTimeout(function () { el.remove(); }, 4200);
+    list.sort((a, b) => (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm));
+    let cnt = 0; list.forEach(v => { if (v.suspicious) { cnt++; if (cnt > 2) v.suspicious = false; } });
+    s.vessels = list.slice(0, 16); s.aisUpdated = new Date().toISOString().slice(11, 19) + 'Z';
+    (markers.vessels[s.id] || []).forEach(m => map.removeLayer(m)); markers.vessels[s.id] = [];
+    s.vessels.forEach(v => WRAP.forEach(off => {
+      const m = L.marker([v.lat, v.lng + off], { icon: vesselIcon(v), zIndexOffset: 350 }).addTo(map).on('click', () => selectStation(s.id, false));
+      m.bindTooltip('<b>' + esc(v.name || '—') + '</b><br>' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn<br>MMSI ' + v.mmsi, { direction: 'top', offset: [0, -8], opacity: .96 });
+      markers.vessels[s.id].push(m);
+    }));
+    refreshStationMarkers(s); refreshAll(); syncZoom();
+    toast(T.refreshOk + ' ' + s.vessels.length + ' ' + T.vesselsN + '（' + s.aisUpdated + '）');
+  } catch (e) { toast(T.refreshFail + '：' + e.message, true); }
+  finally { btn.disabled = false; btn.innerHTML = '⟳ <span class="txt">' + T.refreshAis + '</span>'; }
 }
 
 /* ============================================================
-   UI EVENTS
+   MODAL
    ============================================================ */
+function renderModal() {
+  document.getElementById('modal-card').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3>' + T.modalTitle + '</h3><p style="margin:0;color:#6f9fba;font-size:9.5px">' + T.modalSub.replace('%T', travelTimeText()) + '</p></div><button id="modal-close" class="hbtn">✕</button></div>' +
+    '<div style="margin-top:10px">' +
+      '<div class="msrc"><div class="ic">🛟</div><div><b>NOAA NDBC</b><small>' + T.srcNdbcDesc + '<br><a href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">ndbc.noaa.gov</a></small></div></div>' +
+      '<div class="msrc"><div class="ic">🌊</div><div><b>Open-Meteo Marine API</b><small>' + T.srcOmDesc + '<br><a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">open-meteo.com</a></small></div></div>' +
+      '<div class="msrc"><div class="ic">🐟</div><div><b>OBIS</b><small>' + T.srcObisDesc + '<br><a href="https://obis.org/" target="_blank" rel="noopener">obis.org</a></small></div></div>' +
+      '<div class="msrc"><div class="ic">🚢</div><div><b>Open Waters AIS</b><small>' + T.srcAisDesc + '<br><a href="https://ais.openwaters.io/" target="_blank" rel="noopener">ais.openwaters.io</a></small></div></div>' +
+      '<div class="msrc"><div class="ic">🗺</div><div><b>Natural Earth 1:110m</b><small>' + T.srcWorldDesc + '<br><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">naturalearthdata.com</a></small></div></div>' +
+    '</div>' +
+    '<p style="margin-top:9px;color:#fca5a5"><b>' + T.ruleTitle + '</b>' + T.ruleBody + '</p>' +
+    '<p style="color:#7aa9c2;font-size:9px">' + T.modalFootnote + '</p>';
+  const c = document.getElementById('modal-close'); if (c) c.addEventListener('click', () => document.getElementById('modal').classList.remove('show'));
+}
+
+/* ============================================================
+   LANG + UI
+   ============================================================ */
+function applyLang() {
+  T = I18N[lang];
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (T[k]) el.textContent = T[k]; });
+  document.getElementById('lang-zh').classList.toggle('on', lang === 'zh');
+  document.getElementById('lang-en').classList.toggle('on', lang === 'en');
+  localStorage.setItem('oceanLang', lang);
+  document.getElementById('btn-refresh').innerHTML = '⟳ <span class="txt">' + T.refreshAis + '</span>';
+  // update marker labels/icons language
+  STATIONS.forEach(s => { refreshStationMarkers(s); });
+  markers.fish.forEach(f => { f.mk.setIcon(fishIcon(f.st, f.heading)); });
+  markers.vessels && STATIONS.forEach(s => { (markers.vessels[s.id] || []).forEach(m => { const v = s.vessels[0]; }); });
+  initClock();
+  renderModal();
+  refreshAll();
+  syncZoom();
+}
 function bindUI() {
-  document.querySelectorAll('.tab').forEach(function (b) { b.addEventListener('click', function () { setRegion(b.dataset.region); }); });
-  document.getElementById('btn-src').addEventListener('click', function () { document.getElementById('modal').classList.add('show'); });
-  document.getElementById('modal-close').addEventListener('click', function () { document.getElementById('modal').classList.remove('show'); });
-  document.getElementById('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') e.target.classList.remove('show'); });
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setRegion(b.dataset.region)));
+  document.querySelectorAll('.vtab').forEach(b => b.addEventListener('click', () => {
+    currentView = b.dataset.v;
+    document.querySelectorAll('.vtab').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('view-list').style.display = currentView === 'list' ? 'block' : 'none';
+    document.getElementById('view-analysis').style.display = currentView === 'analysis' ? 'block' : 'none';
+  }));
+  document.getElementById('lang-zh').addEventListener('click', () => { lang = 'zh'; applyLang(); });
+  document.getElementById('lang-en').addEventListener('click', () => { lang = 'en'; applyLang(); });
   document.getElementById('btn-refresh').addEventListener('click', refreshAIS);
-  document.getElementById('banner').addEventListener('click', function () {
-    const bad = STATIONS.filter(stationAlert);
-    if (bad.length) selectStation(bad[0].id, true);
-  });
-  document.querySelectorAll('#mbar button').forEach(function (b) { b.addEventListener('click', function () { openMobile(b.dataset.panel); }); });
+  document.getElementById('btn-src').addEventListener('click', () => document.getElementById('modal').classList.add('show'));
+  document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') e.target.classList.remove('show'); });
+  document.getElementById('banner').addEventListener('click', () => { const bad = STATIONS.filter(stationAlert); if (bad.length) selectStation(bad[0].id, true); });
+  document.getElementById('t-fish').addEventListener('click', e => { const w = document.getElementById('map-wrap'); w.classList.toggle('hide-fish'); e.currentTarget.classList.toggle('on', !w.classList.contains('hide-fish')); });
+  document.getElementById('t-vessel').addEventListener('click', e => { const w = document.getElementById('map-wrap'); w.classList.toggle('hide-vessels'); e.currentTarget.classList.toggle('on', !w.classList.contains('hide-vessels')); });
+  document.getElementById('t-reset').addEventListener('click', () => fitRegion(currentRegion, true));
+  document.querySelectorAll('#mbar button').forEach(b => b.addEventListener('click', () => openMobile(b.dataset.panel)));
+  setInterval(tickFish, 180);
 }
 function openMobile(which) {
   const L_ = document.getElementById('left'), R_ = document.getElementById('right');
   if (which === 'close') return closeMobile();
   L_.classList.toggle('open', which === 'left' && !L_.classList.contains('open'));
   R_.classList.toggle('open', which === 'detail' && !R_.classList.contains('open'));
-  document.querySelectorAll('#mbar button').forEach(function (b) {
-    b.classList.toggle('active', (b.dataset.panel === 'left' && L_.classList.contains('open')) || (b.dataset.panel === 'detail' && R_.classList.contains('open')));
-  });
+  document.querySelectorAll('#mbar button').forEach(b => b.classList.toggle('active', (b.dataset.panel === 'left' && L_.classList.contains('open')) || (b.dataset.panel === 'detail' && R_.classList.contains('open'))));
 }
-function closeMobile() {
-  document.getElementById('left').classList.remove('open');
-  document.getElementById('right').classList.remove('open');
-  document.querySelectorAll('#mbar button').forEach(function (b) { b.classList.remove('active'); });
-}
+function closeMobile() { document.getElementById('left').classList.remove('open'); document.getElementById('right').classList.remove('open'); document.querySelectorAll('#mbar button').forEach(b => b.classList.remove('active')); }
 </script>
 </body>
 </html>

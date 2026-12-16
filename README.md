@@ -41,8 +41,10 @@ MIT
 
 ## 區域總控面板（真實公開數據）
 
-- `region.html`：全球向量地圖（Natural Earth 110m＋Leaflet 本地化，無需圖磚），顯示 NOAA NDBC 14 個真實浮標站（太平洋 8／大西洋 6）。
+- `region.html`：三欄 dashboard 版面（左分析／中地圖／右詳情，不再覆蓋地圖）；全球向量地圖（Natural Earth 110m，世界地圖三份環繞、無圖磚），平滑縮放（zoomSnap 0.25）。顯示 NOAA NDBC 14 個真實浮標站（太平洋 8／大西洋 6）。
 - 數據全部來自公開資料源並快照：NDBC realtime2（水溫、氣壓、風、氣溫）、Open-Meteo Marine（浪高、海流）、OBIS（2015 起魚類出現記錄，學名＋記錄數）、Open Waters AIS（真實船名、MMSI、船型、航速、目的地）。按「刷新 AIS」可即時重抓所選站位的 AIS。
+- 魚群圖層：以 OBIS 記錄量畫出綠色活動範圍；按海流方向顯示魚群標記／方向箭頭／徘徊軌跡（放大後顯示）。「整合分析」頁籤有魚群熱點 TOP 5、AIS 船型分佈、平均 SST、魚種豐富度等。
 - 疑似異常船隻以 AIS 規則判定（漁船 type 30、距站 40 km 內、捕魚中或低速），紅色脈衝標記＋紅色橫幅；右側可逐項追溯來源。
-- `station.html`：四種不同版面場景（聲吶剖面／水下場景／環境儀表／AIS 雷達），由 `region.html` 每個站位的「開啟單站分析場景」進入。
+- 中／English 切換（右上角）。
+- `station.html`：四種不同版面場景（聲吶剖面／3D 第一視角跟隨／環境儀表／AIS 雷達）；場景 2 以 iframe 重用上一版 3D 單站頁並自動切到手動駕駛＋追尾視角（`station3d.html`）。
 - 原單站 3D 頁（`index.html`）保持不變。

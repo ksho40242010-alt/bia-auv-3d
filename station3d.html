@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>3D 第一視角跟隨 · 單站分析</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #020a15; color: #dff1ff; font-family: 'Inter','Noto Sans TC',sans-serif; user-select: none; }
+  #wrap { position: fixed; inset: 0; }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: block; }
+  #ov { position: absolute; left: 0; right: 0; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: linear-gradient(180deg, rgba(2,10,20,.92), rgba(2,10,20,.35)); pointer-events: none; }
+  #ov > * { pointer-events: auto; }
+  .back { font-size: 10.5px; font-weight: 700; color: #9bd8f5; text-decoration: none; padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(56,189,248,.25); background: rgba(4,18,34,.82); white-space: nowrap; }
+  .back:hover { color: #fff; border-color: rgba(56,189,248,.6); }
+  .ttl { font-size: 12.5px; font-weight: 800; text-shadow: 0 2px 10px #000; }
+  .sub { font-size: 8.5px; color: #8fc4df; margin-top: 1px; text-shadow: 0 1px 6px #000; }
+  .spacer { flex: 1; }
+  .scene-tabs { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: rgba(2,12,24,.82); border: 1px solid rgba(56,189,248,.2); }
+  .stab { font-size: 9.5px; font-weight: 700; color: #7fb6d6; padding: 5px 8px; border-radius: 7px; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
+  .stab:hover { color: #fff; background: rgba(56,189,248,.12); }
+  .stab.on { color: #fff; background: rgba(14,165,233,.36); border-color: rgba(56,189,248,.55); }
+  .lang { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(2,12,24,.85); border: 1px solid rgba(56,189,248,.2); }
+  .lang button { font-size: 9.5px; font-weight: 700; padding: 4px 7px; border-radius: 6px; border: none; background: transparent; color: #7fb6d6; cursor: pointer; }
+  .lang button.on { background: rgba(14,165,233,.38); color: #fff; }
+  .hint { position: absolute; left: 12px; bottom: 10px; z-index: 20; font-size: 8.5px; color: #9fd4ee; background: rgba(3,14,26,.78); border: 1px solid rgba(56,189,248,.18); border-radius: 8px; padding: 5px 8px; backdrop-filter: blur(8px); max-width: 70%; line-height: 1.45; }
+  body.embed #ov, body.embed .hint { display: none; }
+  body.embed iframe { border-radius: 14px; }
+  body.embed { background: transparent; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="f" src="index.html" allow="fullscreen"></iframe>
+  <div id="ov"></div>
+  <div class="hint" id="hint"></div>
+</div>
+<script src="ocean-data.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const S = window.OCEAN_STATIONS || [];
+const st = S.find(x => x.id === q.get('id')) || S[0] || { nameZh: 'AUV', ndbc: '' };
+const embed = q.get('embed') === '1';
+if (embed) document.body.classList.add('embed');
+let lang = q.get('lang') || localStorage.getItem('oceanLang') || 'zh';
+if (lang !== 'zh' && lang !== 'en') lang = 'zh';
+const names = lang === 'en'
+  ? ['Sonar Profile', '3D Chase', 'Instruments', 'AIS Radar']
+  : ['聲吶剖面', '水下場景', '環境儀表', 'AIS 雷達'];
+if (!embed) {
+  document.getElementById('ov').innerHTML =
+    '<a class="back" href="region.html">← ' + (lang === 'en' ? 'Regional Map' : '區域總圖') + '</a>' +
+    '<div><div class="ttl">' + (lang === 'en' ? (st.name || st.ndbc) : (st.nameZh || st.ndbc)) + ' · ' + (lang === 'en' ? '3D First-Person Chase' : '3D 第一視角跟隨') + '</div>' +
+    '<div class="sub">NDBC ' + st.ndbc + ' · ' + (lang === 'en' ? 'reusing the original 3D single-station site (pilot mode + chase camera)' : '沿用上一版 3D 單站頁：手動駕駛模式＋追尾第一視角') + '</div></div>' +
+    '<div class="spacer"></div>' +
+    '<div class="scene-tabs">' + names.map((n, i) => '<a class="stab ' + (i === 1 ? 'on' : '') + '" href="station.html?id=' + st.id + '&scene=' + i + '">' + (i + 1) + ' ' + n + '</a>').join('') + '</div>' +
+    '<div class="lang"><button id="lz" class="' + (lang === 'zh' ? 'on' : '') + '">中</button><button id="le" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>';
+  document.getElementById('hint').textContent = lang === 'en'
+    ? 'Real 3D scene from the previous single-station website. Auto-switched to Manual Pilot + Chase Camera; use W/A/S/D, Space/Shift or on-screen pads to move the AUV. Telemetry log is in the old page’s right panel.'
+    : '這是上一版單站網站的 3D 場景，已自動切到「手動駕駛 + 追尾第一視角」。可用 W/A/S/D、Space/Shift 或畫面按鈕駕駛 AUV；右側遙測面板與事件日誌仍是原本功能。';
+  const setL = l => { localStorage.setItem('oceanLang', l); location.href = 'station3d.html?id=' + encodeURIComponent(st.id) + '&lang=' + l; };
+  document.getElementById('lz').onclick = () => setL('zh');
+  document.getElementById('le').onclick = () => setL('en');
+}
+const f = document.getElementById('f');
+let applied = false;
+function applyScene() {
+  if (applied) return true;
+  try {
+    const w = f.contentWindow;
+    if (!w || typeof w.setScenarioMode !== 'function') return false;
+    applied = true;
+    w.setScenarioMode('pilot');
+    w.setCameraPreset('rov');
+    if (lang === 'en') w.setLanguage('en');
+    return true;
+  } catch (e) { applied = false; return false; }
+}
+window.__apply3D = applyScene;
+f.addEventListener('load', () => {
+  let tries = 0;
+  const iv = setInterval(() => { if (applyScene() || ++tries > 20) clearInterval(iv); }, 800);
+});
+// also try periodically in case iframe load event fires before functions are assigned
+let bootTries = 0;
+const bootIv = setInterval(() => { if (applyScene() || ++bootTries > 20) clearInterval(bootIv); }, 1000);
+</script>
+</body>
+</html>

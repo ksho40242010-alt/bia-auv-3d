@@ -11,10 +11,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #030c17; color: #dff1ff; font-family: 'Inter','Noto Sans TC',sans-serif; user-select: none; }
   #bg { position: fixed; inset: 0; background: radial-gradient(1100px 700px at 60% 35%, rgba(16,74,112,.35), transparent 70%), #030c17; z-index: 0; }
-  header {
-    position: fixed; top: 0; left: 0; right: 0; height: 54px; z-index: 100; display: flex; align-items: center; gap: 10px;
-    padding: 0 14px; background: rgba(3,12,23,.92); border-bottom: 1px solid rgba(56,189,248,.18); backdrop-filter: blur(12px);
-  }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 54px; z-index: 100; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: rgba(3,12,23,.93); border-bottom: 1px solid rgba(56,189,248,.18); backdrop-filter: blur(12px); }
   .back { font-size: 10.5px; font-weight: 700; color: #9bd8f5; text-decoration: none; padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(56,189,248,.25); background: rgba(7,26,46,.8); white-space: nowrap; }
   .back:hover { color: #fff; border-color: rgba(56,189,248,.6); }
   .ttl { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -24,27 +21,29 @@
   .stab { font-size: 9.5px; font-weight: 700; color: #7fb6d6; padding: 5px 8px; border-radius: 7px; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
   .stab:hover { color: #fff; background: rgba(56,189,248,.12); }
   .stab.on { color: #fff; background: rgba(14,165,233,.32); border-color: rgba(56,189,248,.55); }
+  .lang { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(2,12,24,.85); border: 1px solid rgba(56,189,248,.2); }
+  .lang button { font-size: 9.5px; font-weight: 700; padding: 4px 7px; border-radius: 6px; border: none; background: transparent; color: #7fb6d6; cursor: pointer; }
+  .lang button.on { background: rgba(14,165,233,.38); color: #fff; }
   .pill { font-size: 8.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
   .pill.ok { color: #4ade80; background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.32); }
   .pill.red { color: #fecaca; background: rgba(239,68,68,.2); border: 1px solid rgba(239,68,68,.5); }
 
   .stage { position: fixed; top: 54px; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px; overflow: hidden; }
-  .glass { background: rgba(4,17,32,.82); backdrop-filter: blur(14px); border: 1px solid rgba(56,189,248,.2); box-shadow: 0 12px 34px rgba(0,0,0,.45); border-radius: 14px; }
+  .stage.full { padding: 0; }
+  .glass { background: rgba(4,17,32,.84); backdrop-filter: blur(14px); border: 1px solid rgba(56,189,248,.2); box-shadow: 0 12px 34px rgba(0,0,0,.45); border-radius: 14px; }
   .ptitle { font-size: 8.5px; font-weight: 700; letter-spacing: .15em; color: #6fb2d2; text-transform: uppercase; }
   .sec-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   .sec-h .t { font-size: 10.5px; font-weight: 700; color: #9de0ff; }
   .sec-h .s { font-size: 8px; color: #5f8ca6; }
-
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .mx { background: rgba(6,24,44,.65); border: 1px solid rgba(56,189,248,.14); border-radius: 8px; padding: 6px 7px; }
   .mx .v { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: #e8f9ff; }
   .mx .v small { font-size: 8px; color: #6f9fba; font-weight: 500; margin-left: 1px; }
   .mx .k { font-size: 8px; color: #6f9fba; margin-top: 1px; }
-
   .sp-row { background: rgba(5,20,37,.55); border: 1px solid rgba(56,189,248,.1); border-radius: 8px; padding: 5px 7px; margin-bottom: 4px; }
   .sp-top { display: flex; justify-content: space-between; gap: 6px; }
   .sp-name { font-size: 9.5px; font-weight: 600; color: #c8f7e3; font-style: italic; }
-  .sp-n { font-size: 8.5px; color: #6ee7b7; font-family: 'Inter', monospace; }
+  .sp-n { font-size: 8.5px; color: #6ee7b7; font-family: 'Inter',monospace; }
   .sp-bar { height: 3px; border-radius: 3px; background: rgba(148,163,184,.16); margin-top: 3px; overflow: hidden; }
   .sp-bar i { display: block; height: 100%; background: linear-gradient(90deg,#059669,#34d399); border-radius: 3px; }
   .v-row { display: flex; gap: 6px; background: rgba(5,20,37,.55); border: 1px solid rgba(56,189,248,.1); border-radius: 8px; padding: 5px 7px; margin-bottom: 4px; }
@@ -57,8 +56,7 @@
   .srcline { font-size: 8px; color: #5f8ca6; line-height: 1.55; margin-top: 6px; }
   .srcline a { color: #7dd3fc; }
 
-  /* ---- scene 0: sonar profile ---- */
-  .s0 { display: grid; grid-template-rows: minmax(220px, 1.15fr) minmax(0, .85fr); gap: 10px; height: 100%; }
+  .s0 { display: grid; grid-template-rows: minmax(220px, 1.1fr) minmax(0, .9fr); gap: 10px; height: 100%; }
   .s0 .top { padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; }
   #echoCanvas { width: 100%; flex: 1; min-height: 0; border-radius: 10px; border: 1px solid rgba(56,189,248,.25); background: #020a14; display: block; }
   .s0 .bottom { display: grid; grid-template-columns: 1.15fr .95fr .9fr; gap: 10px; min-height: 0; }
@@ -67,30 +65,22 @@
   .scroll::-webkit-scrollbar { width: 3px; }
   .scroll::-webkit-scrollbar-thumb { background: rgba(56,189,248,.3); border-radius: 3px; }
 
-  /* ---- scene 1: underwater ---- */
   .s1 { position: relative; height: 100%; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,.25); background: #020b16; }
-  #uwCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .s1 .hud { position: absolute; inset: 0; padding: 14px; pointer-events: none; display: grid; grid-template-columns: 280px 1fr 300px; gap: 10px; }
-  .s1 .hud .glass { pointer-events: auto; padding: 10px 11px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
-  .s1 .hud .mid { background: transparent; border: none; box-shadow: none; display: flex; align-items: flex-start; justify-content: center; padding-top: 4px; }
-  .uw-title { font-size: 19px; font-weight: 800; letter-spacing: .08em; color: #dff8ff; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
-  .uw-sub { font-size: 9px; color: #8fc4df; margin-top: 4px; letter-spacing: .12em; }
+  #f3d { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+  .s1 .badge { position: absolute; left: 12px; bottom: 10px; z-index: 5; font-size: 8px; color: #9fd4ee; background: rgba(3,14,26,.8); border: 1px solid rgba(56,189,248,.18); border-radius: 7px; padding: 4px 7px; pointer-events: none; }
 
-  /* ---- scene 2: gauges ---- */
   .s2 { display: grid; grid-template-columns: 1.25fr .9fr; grid-template-rows: auto 1fr; gap: 10px; height: 100%; }
   .s2 .gauge-card { padding: 12px; display: flex; flex-direction: column; }
   .gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1; align-items: center; }
   .gauge { text-align: center; }
   .gauge svg { width: 100%; max-width: 118px; height: auto; }
   .gauge .gk { font-size: 8.5px; color: #6f9fba; margin-top: -4px; }
-  .gauge .gv { font-size: 15px; font-weight: 800; color: #e8f9ff; font-variant-numeric: tabular-nums; }
   .compass-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; justify-content: center; }
   .compass { text-align: center; }
   .compass small { display: block; font-size: 8px; color: #6f9fba; margin-top: 2px; }
   .s2 .list-card { padding: 10px 11px; display: flex; flex-direction: column; min-height: 0; }
   .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-  /* ---- scene 3: AIS radar ---- */
   .s3 { display: grid; grid-template-columns: 1.2fr .95fr; gap: 10px; height: 100%; }
   .s3 .radar-card { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,.25); background: radial-gradient(circle at 50% 50%, #072033, #020a14 75%); display: flex; align-items: center; justify-content: center; }
   #radarCanvas { width: min(92vh, 92%); aspect-ratio: 1; display: block; }
@@ -100,16 +90,14 @@
   .s3 .side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .s3 .side .card { flex: 1; }
   @media (max-width: 1000px) {
-    .s0 { grid-template-rows: 200px 1fr; }
+    .scene-tabs { display: none; }
+    .ttl { font-size: 11px; }
+    .s0 { grid-template-rows: 190px 1fr; }
     .s0 .bottom { grid-template-columns: 1fr 1fr; overflow-y: auto; }
     .s0 .bottom .card:nth-child(3) { grid-column: 1 / span 2; }
-    .s1 .hud { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
-    .s1 .hud .mid { display: none; }
     .s2 { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }
     .s3 { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; overflow-y: auto; }
     .gauges { grid-template-columns: repeat(2, 1fr); }
-    .scene-tabs { display: none; }
-    .ttl { font-size: 11px; }
   }
 </style>
 </head>
@@ -117,80 +105,84 @@
 <div id="bg"></div>
 <header id="hdr"></header>
 <main class="stage" id="stage"></main>
-
 <script src="ocean-data.js"></script>
 <script>
-const S = (window.OCEAN_STATIONS || []);
+const S = window.OCEAN_STATIONS || [];
 const META = window.OCEAN_META || {};
 const q = new URLSearchParams(location.search);
 const st = S.find(x => x.id === q.get('id')) || S[0];
+let lang = q.get('lang') || localStorage.getItem('oceanLang') || 'zh';
+if (lang !== 'zh' && lang !== 'en') lang = 'zh';
 const variant = Math.max(0, Math.min(3, parseInt(q.get('scene') || (st && st.scene) || 0, 10)));
-const TYPE = { 30:'漁船', 31:'拖曳船', 32:'拖曳船', 33:'挖泥船', 34:'潛水作業船', 35:'軍用船', 50:'引水船', 51:'搜救船', 52:'拖船', 53:'港口船', 54:'執法船', 60:'客船', 61:'客船', 62:'客船', 63:'客船', 66:'客船', 69:'客船', 70:'貨船', 71:'貨船', 72:'貨船', 73:'貨船', 74:'貨船', 75:'貨船', 76:'貨船', 77:'貨船', 78:'貨船', 79:'貨船', 80:'油輪', 81:'油輪', 82:'油輪', 83:'油輪', 84:'油輪', 85:'油輪', 86:'油輪', 87:'油輪', 88:'油輪', 89:'油輪' };
-function typeLabel(t) { if (TYPE[t]) return TYPE[t]; if (t >= 60 && t <= 69) return '客船'; if (t >= 70 && t <= 79) return '貨船'; if (t >= 80 && t <= 89) return '油輪'; if (t >= 30 && t <= 39) return '漁船／作業船'; return '其他'; }
+const TT = (zh, en) => lang === 'en' ? en : zh;
+const sceneNames = lang === 'en' ? ['Sonar Profile', '3D Chase', 'Instruments', 'AIS Radar'] : ['聲吶剖面', '水下場景', '環境儀表', 'AIS 雷達'];
+const TYPE = { 30:TT('漁船','Fishing'), 31:TT('拖曳船','Towing'), 32:TT('拖曳船','Towing'), 33:TT('挖泥船','Dredger'), 34:TT('潛水作業船','Diving ops'), 35:TT('軍用船','Military'), 50:TT('引水船','Pilot'), 51:TT('搜救船','SAR'), 52:TT('拖船','Tug'), 53:TT('港口船','Port tender'), 54:TT('執法船','Law enforcement'), 60:TT('客船','Passenger'), 61:TT('客船','Passenger'), 62:TT('客船','Passenger'), 63:TT('客船','Passenger'), 66:TT('客船','Passenger'), 69:TT('客船','Passenger'), 70:TT('貨船','Cargo'), 71:TT('貨船','Cargo'), 72:TT('貨船','Cargo'), 73:TT('貨船','Cargo'), 74:TT('貨船','Cargo'), 75:TT('貨船','Cargo'), 76:TT('貨船','Cargo'), 77:TT('貨船','Cargo'), 78:TT('貨船','Cargo'), 79:TT('貨船','Cargo'), 80:TT('油輪','Tanker'), 81:TT('油輪','Tanker'), 82:TT('油輪','Tanker'), 83:TT('油輪','Tanker'), 84:TT('油輪','Tanker'), 85:TT('油輪','Tanker'), 86:TT('油輪','Tanker'), 87:TT('油輪','Tanker'), 88:TT('油輪','Tanker'), 89:TT('油輪','Tanker') };
+function typeLabel(t) { if (TYPE[t]) return TYPE[t]; if (t >= 60 && t <= 69) return TT('客船','Passenger'); if (t >= 70 && t <= 79) return TT('貨船','Cargo'); if (t >= 80 && t <= 89) return TT('油輪','Tanker'); if (t >= 30 && t <= 39) return TT('漁船／作業船','Fishing / work'); return TT('其他','Other'); }
 function f(v, d) { return (v === null || v === undefined || isNaN(Number(v))) ? '—' : Number(v).toFixed(d === undefined ? 1 : d); }
 function shortName(s) { return (s.name || '').replace(/\s*-\s*\d+NM.*$/i, '').replace(/\s{2,}/g, ' ').trim(); }
+function dispName(s) { return lang === 'en' ? shortName(s) : (s.nameZh || shortName(s)); }
 function suspCount() { return st.vessels.filter(v => v.suspicious).length; }
-if (!st) { document.getElementById('stage').innerHTML = '<p style="padding:30px">找不到站位資料</p>'; throw new Error('no station'); }
+if (!st) { document.getElementById('stage').innerHTML = '<p style="padding:30px">No station data</p>'; throw new Error('no station'); }
 
-const scenes = ['聲吶剖面', '水下場景', '環境儀表', 'AIS 雷達'];
-const header = document.getElementById('hdr');
-header.innerHTML =
-  '<a class="back" href="region.html">← 區域總圖</a>' +
-  '<div style="min-width:0"><div class="ttl">' + (st.nameZh || st.ndbc) + ' · <span style="color:#8fc4df;font-weight:500">' + shortName(st) + '</span></div>' +
-  '<div class="sub">NDBC ' + st.ndbc + ' · ' + f(st.lat, 2) + '°, ' + f(st.lng, 2) + '° · 場景 ' + (variant + 1) + '／4 · ' + scenes[variant] + '</div></div>' +
-  '<span class="pill ' + (suspCount() ? 'red' : 'ok') + '">' + (suspCount() ? '⚠ 疑似異常 ' + suspCount() : '● 正常') + '</span>' +
+document.getElementById('hdr').innerHTML =
+  '<a class="back" href="region.html">← ' + TT('區域總圖','Regional Map') + '</a>' +
+  '<div style="min-width:0"><div class="ttl">' + dispName(st) + (lang === 'en' ? '' : ' · <span style="color:#8fc4df;font-weight:500">' + shortName(st) + '</span>') + '</div>' +
+  '<div class="sub">NDBC ' + st.ndbc + ' · ' + f(st.lat, 2) + '°, ' + f(st.lng, 2) + '° · ' + TT('場景','Scene') + ' ' + (variant + 1) + ' / 4 · ' + sceneNames[variant] + '</div></div>' +
+  '<span class="pill ' + (suspCount() ? 'red' : 'ok') + '">' + (suspCount() ? '⚠ ' + TT('疑似異常','Suspicious') + ' ' + suspCount() : '● ' + TT('正常','Normal')) + '</span>' +
   '<div class="spacer"></div>' +
-  '<div class="scene-tabs">' + scenes.map((n, i) => '<a class="stab ' + (i === variant ? 'on' : '') + '" href="station.html?id=' + st.id + '&scene=' + i + '">' + (i + 1) + ' ' + n + '</a>').join('') + '</div>';
+  '<div class="scene-tabs">' + sceneNames.map((n, i) => '<a class="stab ' + (i === variant ? 'on' : '') + '" href="station.html?id=' + st.id + '&scene=' + i + '">' + (i + 1) + ' ' + n + '</a>').join('') + '</div>' +
+  '<div class="lang"><button id="lz" class="' + (lang === 'zh' ? 'on' : '') + '">中</button><button id="le" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>';
+document.getElementById('lz').onclick = () => { localStorage.setItem('oceanLang', 'zh'); location.href = 'station.html?id=' + st.id + '&scene=' + variant + '&lang=zh'; };
+document.getElementById('le').onclick = () => { localStorage.setItem('oceanLang', 'en'); location.href = 'station.html?id=' + st.id + '&scene=' + variant + '&lang=en'; };
 
 const stage = document.getElementById('stage');
 const species = st.species || [];
 const vessels = st.vessels.slice().sort((a, b) => (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm));
-const srcLine = '<div class="srcline">數據來源：<a href="' + st.source.ndbc + '" target="_blank" rel="noopener">NOAA NDBC ' + st.ndbc + '</a> · Open-Meteo Marine · <a href="https://obis.org/" target="_blank" rel="noopener">OBIS</a> · <a href="https://ais.openwaters.io/" target="_blank" rel="noopener">Open Waters AIS</a> · Natural Earth<br>NDBC 觀測 ' + (st.obsTime || '—') + ' · 魚種記錄 2015 起 · 快照 ' + (META.generatedAt || '—') + '</div>';
+const srcLine = '<div class="srcline">' + TT('數據來源：','Sources: ') + '<a href="' + st.source.ndbc + '" target="_blank" rel="noopener">NOAA NDBC ' + st.ndbc + '</a> · Open-Meteo Marine · <a href="https://obis.org/" target="_blank" rel="noopener">OBIS</a> · <a href="https://ais.openwaters.io/" target="_blank" rel="noopener">Open Waters AIS</a> · Natural Earth<br>' + TT('NDBC 觀測','NDBC obs') + ' ' + (st.obsTime || '—') + ' · ' + TT('魚種記錄 2015 起','fish records since 2015') + ' · ' + TT('快照','snapshot') + ' ' + (META.generatedAt || '—') + '</div>';
 
 function speciesHTML() {
-  if (!species.length) return '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">此範圍暫無 OBIS 魚類記錄</div>';
+  if (!species.length) return '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">' + TT('此範圍暫無 OBIS 魚類記錄','No OBIS fish records in this area') + '</div>';
   const mx = Math.max(...species.map(x => x.records), 1);
-  return species.map(x => '<div class="sp-row"><div class="sp-top"><span class="sp-name">' + x.sci + '</span><span class="sp-n">' + x.records + ' 筆</span></div><div class="sp-bar"><i style="width:' + Math.max(6, Math.round(x.records / mx * 100)) + '%"></i></div><div class="sp-n" style="margin-top:2px;color:#5f8ca6">最近記錄 ' + (x.lastSeen || '—') + '</div></div>').join('');
+  return species.map(x => '<div class="sp-row"><div class="sp-top"><span class="sp-name">' + x.sci + '</span><span class="sp-n">' + x.records + ' ' + TT('筆','rec') + '</span></div><div class="sp-bar"><i style="width:' + Math.max(6, Math.round(x.records / mx * 100)) + '%"></i></div><div class="sp-n" style="margin-top:2px;color:#5f8ca6">' + TT('最近記錄','latest') + ' ' + (x.lastSeen || '—') + '</div></div>').join('');
 }
 function vesselsHTML(n) {
   const list = vessels.slice(0, n || 6);
-  if (!list.length) return '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">此站 AIS 覆蓋範圍內暫無船隻（遠海站常見）</div>';
-  return list.map(v => '<div class="v-row ' + (v.suspicious ? 'susp' : '') + '"><span class="v-dot"></span><div style="min-width:0"><div class="v-n">' + (v.suspicious ? '⚠ ' : '') + (v.name || '未命名') + '</div><div class="v-m">' + typeLabel(v.typeCode) + ' · ' + (v.flag || '?') + ' · ' + f(v.sog) + ' kn' + (v.destination ? ' → ' + v.destination : '') + ' · ' + f(v.distKm, 0) + ' km<br>MMSI ' + v.mmsi + (v.length ? ' · ' + v.length + ' m' : '') + '</div></div></div>').join('');
+  if (!list.length) return '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">' + TT('此站 AIS 覆蓋範圍內暫無船隻（遠海站常見）','No AIS vessels in range (common offshore)') + '</div>';
+  return list.map(v => '<div class="v-row ' + (v.suspicious ? 'susp' : '') + '"><span class="v-dot"></span><div style="min-width:0"><div class="v-n">' + (v.suspicious ? '⚠ ' : '') + (v.name || '—') + '</div><div class="v-m">' + typeLabel(v.typeCode) + ' · ' + (v.flag || '?') + ' · ' + f(v.sog) + ' kn' + (v.destination ? ' → ' + v.destination : '') + ' · ' + f(v.distKm, 0) + ' km<br>MMSI ' + v.mmsi + (v.length ? ' · ' + v.length + ' m' : '') + '</div></div></div>').join('');
 }
 function metricsHTML() {
   return '<div class="metrics">' +
-    '<div class="mx"><div class="v">' + f(st.sst) + '<small>°C</small></div><div class="k">海表溫度 SST</div></div>' +
-    '<div class="mx"><div class="v">' + f(st.wave) + '<small>m</small></div><div class="k">浪高</div></div>' +
-    '<div class="mx"><div class="v">' + f(st.windSpeed) + '<small>m/s</small></div><div class="k">風速</div></div>' +
-    '<div class="mx"><div class="v">' + f(st.pressure) + '<small>hPa</small></div><div class="k">氣壓</div></div>' +
-    '<div class="mx"><div class="v">' + f(st.airTemp) + '<small>°C</small></div><div class="k">氣溫</div></div>' +
-    '<div class="mx"><div class="v">' + f(st.currentKmh) + '<small>km/h</small></div><div class="k">海流</div></div>' +
+    '<div class="mx"><div class="v">' + f(st.sst) + '<small>°C</small></div><div class="k">' + TT('海表溫度 SST','SST') + '</div></div>' +
+    '<div class="mx"><div class="v">' + f(st.wave) + '<small>m</small></div><div class="k">' + TT('浪高','Wave') + '</div></div>' +
+    '<div class="mx"><div class="v">' + f(st.windSpeed) + '<small>m/s</small></div><div class="k">' + TT('風速','Wind') + '</div></div>' +
+    '<div class="mx"><div class="v">' + f(st.pressure) + '<small>hPa</small></div><div class="k">' + TT('氣壓','Pressure') + '</div></div>' +
+    '<div class="mx"><div class="v">' + f(st.airTemp) + '<small>°C</small></div><div class="k">' + TT('氣溫','Air temp') + '</div></div>' +
+    '<div class="mx"><div class="v">' + f(st.currentKmh) + '<small>km/h</small></div><div class="k">' + TT('海流','Current') + '</div></div>' +
     '</div>';
 }
+function compass(label, deg, color) {
+  const d = deg == null ? 0 : Number(deg);
+  return '<div class="compass"><svg width="78" height="78" viewBox="0 0 90 90">' +
+    '<circle cx="45" cy="45" r="36" fill="rgba(5,20,37,.6)" stroke="rgba(56,189,248,.25)"/>' +
+    '<text x="45" y="13" text-anchor="middle" font-size="8" fill="#6f9fba">N</text><text x="45" y="84" text-anchor="middle" font-size="8" fill="#6f9fba">S</text>' +
+    '<text x="7" y="48" text-anchor="middle" font-size="8" fill="#6f9fba">W</text><text x="83" y="48" text-anchor="middle" font-size="8" fill="#6f9fba">E</text>' +
+    '<g transform="rotate(' + d + ' 45 45)"><path d="M45 20 L50 45 L45 40 L40 45 Z" fill="' + color + '"/><circle cx="45" cy="45" r="4" fill="' + color + '"/></g>' +
+    '</svg><small>' + label + ' ' + (deg == null ? '—' : Math.round(d) + '°') + '</small></div>';
+}
 
-/* ============================================================
-   SCENE RENDERERS
-   ============================================================ */
+/* ---------- scene 0 ---------- */
 if (variant === 0) {
   stage.innerHTML =
-    '<div class="s0"><section class="glass top"><div class="sec-h"><span class="t">雙頻聲吶回波剖面 <span style="font-weight:500;color:#5f8ca6;font-size:8.5px">（示意圖，依真實站位水溫與魚種記錄生成紋理）</span></span><span class="s">18 kHz／38 kHz · CNN DBCNN v2.1</span></div><canvas id="echoCanvas"></canvas></section>' +
+    '<div class="s0"><section class="glass top"><div class="sec-h"><span class="t">' + TT('雙頻聲吶回波剖面','Dual-Sonar Echogram Profile') + ' <span style="font-weight:500;color:#5f8ca6;font-size:8.5px">' + TT('（依真實站位水溫與魚種記錄生成的示意紋理）','(illustrative texture driven by real SST & OBIS records)') + '</span></span><span class="s">18 kHz／38 kHz · CNN DBCNN v2.1</span></div><canvas id="echoCanvas"></canvas></section>' +
     '<div class="bottom">' +
-      '<section class="glass card"><div class="sec-h"><span class="t">魚種多樣性（OBIS 真實記錄）</span><span class="s">' + Number(st.speciesTotal || 0).toLocaleString() + ' 筆</span></div><div class="scroll">' + speciesHTML() + srcLine + '</div></section>' +
-      '<section class="glass card"><div class="sec-h"><span class="t">AIS 船隻（真實快照）</span><span class="s">' + st.vessels.length + ' 艘</span></div><div class="scroll">' + vesselsHTML(10) + '</div></section>' +
-      '<section class="glass card"><div class="sec-h"><span class="t">站位環境（真實觀測）</span><span class="s">' + (st.obsTime || '') + '</span></div>' + metricsHTML() + '<div style="margin-top:8px;font-size:8.5px;color:#7aa9c2;line-height:1.55">NDBC 官方站名：' + st.name + '<br>座標：' + f(st.lat, 3) + ', ' + f(st.lng, 3) + '<br>OBIS 方框：±2.5°（5°×5°）</div></section>' +
+      '<section class="glass card"><div class="sec-h"><span class="t">' + TT('魚種多樣性（OBIS 真實記錄）','Fish Diversity (real OBIS records)') + '</span><span class="s">' + Number(st.speciesTotal || 0).toLocaleString() + ' ' + TT('筆','rec') + '</span></div><div class="scroll">' + speciesHTML() + srcLine + '</div></section>' +
+      '<section class="glass card"><div class="sec-h"><span class="t">' + TT('AIS 船隻（真實快照）','AIS Vessels (real snapshot)') + '</span><span class="s">' + st.vessels.length + ' ' + TT('艘','vessels') + '</span></div><div class="scroll">' + vesselsHTML(10) + '</div></section>' +
+      '<section class="glass card"><div class="sec-h"><span class="t">' + TT('站位環境（真實觀測）','Station Environment (real obs)') + '</span><span class="s">' + (st.obsTime || '') + '</span></div>' + metricsHTML() + '<div style="margin-top:8px;font-size:8.5px;color:#7aa9c2;line-height:1.55">' + TT('NDBC 官方站名：','NDBC official name: ') + st.name + '<br>' + TT('座標：','Position: ') + f(st.lat, 3) + ', ' + f(st.lng, 3) + '<br>OBIS ' + TT('方框：','box: ') + '±2.5°</div></section>' +
     '</div></div>';
   initEcho();
 } else if (variant === 1) {
-  stage.innerHTML =
-    '<div class="s1"><canvas id="uwCanvas"></canvas>' +
-    '<div class="hud">' +
-      '<div class="glass"><div class="ptitle">Station</div><div style="font-size:16px;font-weight:800;margin-top:4px">' + (st.nameZh || st.ndbc) + '</div><div style="font-size:8.5px;color:#6f9fba;margin-top:2px">NDBC ' + st.ndbc + ' · ' + f(st.lat, 2) + '°, ' + f(st.lng, 2) + '°</div>' +
-        '<div style="margin-top:9px">' + metricsHTML() + '</div>' +
-        '<div class="ptitle" style="margin-top:10px">AIS 船隻 <span style="letter-spacing:0;color:#5f8ca6">' + st.vessels.length + ' 艘</span></div><div class="scroll" style="margin-top:4px">' + vesselsHTML(4) + '</div></div>' +
-      '<div class="mid"><div style="text-align:center"><div class="uw-title">AUV 即時監測場景</div><div class="uw-sub">DUAL-SONAR AUV · ' + f(st.sst) + '°C · WAVE ' + f(st.wave) + 'm · DEPTH ZONE 3–12 nm</div></div></div>' +
-      '<div class="glass"><div class="sec-h"><span class="t">魚種多樣性（OBIS）</span><span class="s">' + Number(st.speciesTotal || 0).toLocaleString() + ' 筆</span></div><div class="scroll">' + speciesHTML() + '</div>' + srcLine + '</div>' +
-    '</div></div>';
-  initUnderwater();
+  stage.classList.add('full');
+  stage.innerHTML = '<div class="s1"><iframe id="f3d" src="station3d.html?id=' + st.id + '&embed=1&lang=' + lang + '"></iframe><div class="badge">' + TT('3D 第一視角跟隨 · 沿用上一版單站網站','3D First-Person Chase · original single-station site') + '</div></div>';
 } else if (variant === 2) {
   const pct = (v, min, max) => Math.max(0, Math.min(1, (Number(v) - min) / (max - min)));
   const g = (label, val, unit, p, col) => {
@@ -202,70 +194,49 @@ if (variant === 0) {
   };
   stage.innerHTML =
     '<div class="s2">' +
-      '<div class="gauge-card glass"><div class="sec-h"><span class="t">環境儀表 · 真實觀測</span><span class="s">' + (st.obsTime || '') + '</span></div>' +
+      '<div class="gauge-card glass"><div class="sec-h"><span class="t">' + TT('環境儀表 · 真實觀測','Instrument Cluster · real observations') + '</span><span class="s">' + (st.obsTime || '') + '</span></div>' +
         '<div class="gauges">' +
-          g('海表溫度 SST', f(st.sst), '°C', pct(st.sst, 0, 32), '#34d399') +
-          g('浪高', f(st.wave), 'm', pct(st.wave, 0, 8), '#38bdf8') +
-          g('風速', f(st.windSpeed), 'm/s', pct(st.windSpeed, 0, 30), '#a78bfa') +
-          g('海流', f(st.currentKmh), 'km/h', pct(st.currentKmh, 0, 8), '#fbbf24') +
+          g(TT('海表溫度 SST','Sea Temp (SST)'), f(st.sst), '°C', pct(st.sst, 0, 32), '#34d399') +
+          g(TT('浪高','Wave Height'), f(st.wave), 'm', pct(st.wave, 0, 8), '#38bdf8') +
+          g(TT('風速','Wind Speed'), f(st.windSpeed), 'm/s', pct(st.windSpeed, 0, 30), '#a78bfa') +
+          g(TT('海流','Current'), f(st.currentKmh), 'km/h', pct(st.currentKmh, 0, 8), '#fbbf24') +
         '</div>' +
-        '<div class="compass-row">' + compass('風向', st.windDir, '#a78bfa') + compass('海流方向', st.currentDir, '#fbbf24') +
-          '<div class="kv" style="margin-left:10px"><div class="mx"><div class="v">' + f(st.pressure) + '<small>hPa</small></div><div class="k">氣壓</div></div><div class="mx"><div class="v">' + f(st.airTemp) + '<small>°C</small></div><div class="k">氣溫</div></div></div></div>' +
+        '<div class="compass-row">' + compass(TT('風向','Wind'), st.windDir, '#a78bfa') + compass(TT('海流方向','Current'), st.currentDir, '#fbbf24') +
+          '<div class="kv" style="margin-left:10px"><div class="mx"><div class="v">' + f(st.pressure) + '<small>hPa</small></div><div class="k">' + TT('氣壓','Pressure') + '</div></div><div class="mx"><div class="v">' + f(st.airTemp) + '<small>°C</small></div><div class="k">' + TT('氣溫','Air temp') + '</div></div></div></div>' +
         srcLine +
       '</div>' +
-      '<div class="list-card glass"><div class="sec-h"><span class="t">魚種多樣性（OBIS）</span><span class="s">' + Number(st.speciesTotal || 0).toLocaleString() + ' 筆</span></div><div class="scroll">' + speciesHTML() + '</div></div>' +
-      '<div class="list-card glass" style="grid-column:1 / span 2"><div class="sec-h"><span class="t">AIS 船隻（真實快照）</span><span class="s">' + st.vessels.length + ' 艘</span></div><div class="scroll">' + vesselsHTML(12) + '</div></div>' +
+      '<div class="list-card glass"><div class="sec-h"><span class="t">' + TT('魚種多樣性（OBIS）','Fish Diversity (OBIS)') + '</span><span class="s">' + Number(st.speciesTotal || 0).toLocaleString() + ' ' + TT('筆','rec') + '</span></div><div class="scroll">' + speciesHTML() + '</div></div>' +
+      '<div class="list-card glass" style="grid-column:1 / span 2"><div class="sec-h"><span class="t">' + TT('AIS 船隻（真實快照）','AIS Vessels (real snapshot)') + '</span><span class="s">' + st.vessels.length + ' ' + TT('艘','vessels') + '</span></div><div class="scroll">' + vesselsHTML(12) + '</div></div>' +
     '</div>';
 } else {
   stage.innerHTML =
     '<div class="s3">' +
-      '<div class="radar-card"><canvas id="radarCanvas"></canvas><div class="radar-tag">AIS 相對方位雷達 · 0–220 km</div><div class="radar-legend"><span><i style="background:#60a5fa"></i>合法</span><span><i style="background:#ef4444"></i>疑似異常</span></div></div>' +
+      '<div class="radar-card"><canvas id="radarCanvas"></canvas><div class="radar-tag">' + TT('AIS 相對方位雷達 · 0–220 km','AIS RELATIVE-BEARING RADAR · 0–220 km') + '</div><div class="radar-legend"><span><i style="background:#60a5fa"></i>' + TT('合法','Legal') + '</span><span><i style="background:#ef4444"></i>' + TT('疑似異常','Suspicious') + '</span></div></div>' +
       '<div class="side">' +
-        '<section class="glass card"><div class="sec-h"><span class="t">AIS 接觸清單（真實）</span><span class="s">' + st.vessels.length + ' 艘</span></div><div class="scroll">' + vesselsHTML(14) + '</div></section>' +
-        '<section class="glass card"><div class="sec-h"><span class="t">站位與環境</span><span class="s">' + (st.obsTime || '') + '</span></div>' + metricsHTML() + srcLine + '</div>' +
+        '<section class="glass card"><div class="sec-h"><span class="t">' + TT('AIS 接觸清單（真實）','AIS Contacts (real)') + '</span><span class="s">' + st.vessels.length + ' ' + TT('艘','vessels') + '</span></div><div class="scroll">' + vesselsHTML(14) + '</div></section>' +
+        '<section class="glass card"><div class="sec-h"><span class="t">' + TT('站位與環境','Station & Environment') + '</span><span class="s">' + (st.obsTime || '') + '</span></div>' + metricsHTML() + srcLine + '</div>' +
       '</div></div>';
   initRadar();
 }
 
-function compass(label, deg, color) {
-  const d = deg == null ? 0 : Number(deg);
-  return '<div class="compass"><svg width="78" height="78" viewBox="0 0 90 90">' +
-    '<circle cx="45" cy="45" r="36" fill="rgba(5,20,37,.6)" stroke="rgba(56,189,248,.25)"/>' +
-    '<text x="45" y="13" text-anchor="middle" font-size="8" fill="#6f9fba">N</text><text x="45" y="84" text-anchor="middle" font-size="8" fill="#6f9fba">S</text>' +
-    '<text x="7" y="48" text-anchor="middle" font-size="8" fill="#6f9fba">W</text><text x="83" y="48" text-anchor="middle" font-size="8" fill="#6f9fba">E</text>' +
-    '<g transform="rotate(' + d + ' 45 45)"><path d="M45 20 L50 45 L45 40 L40 45 Z" fill="' + color + '"/><circle cx="45" cy="45" r="4" fill="' + color + '"/></g>' +
-    '</svg><small>' + label + ' ' + (deg == null ? '—' : Math.round(d) + '°') + '</small></div>';
-}
-
 /* ============================================================
-   CANVAS: echogram (scene 0)
+   CANVAS helpers
    ============================================================ */
 var raf = null;
 function initEcho() {
-  const cv = document.getElementById('echoCanvas');
-  const ctx = cv.getContext('2d');
+  const cv = document.getElementById('echoCanvas'); const ctx = cv.getContext('2d');
   let W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 1.5);
-  function resize() {
-    const r = cv.getBoundingClientRect();
-    W = Math.max(320, Math.floor(r.width)); H = Math.max(120, Math.floor(r.height));
-    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+  function resize() { const r = cv.getBoundingClientRect(); W = Math.max(320, Math.floor(r.width)); H = Math.max(120, Math.floor(r.height)); cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   resize(); addEventListener('resize', resize);
-  let t = 0;
-  const blips = [];
-  species.slice(0, 5).forEach((sp, i) => blips.push({ x: 0.18 + i * 0.16, y: 0.32 + (i % 2) * 0.26, r: 0.05 + Math.min(0.07, sp.records / 8000), lab: sp.sci.split(' ')[0] }));
+  let t = 0; const blips = [];
+  species.slice(0, 5).forEach((sp, i) => blips.push({ x: 0.18 + i * 0.16, y: 0.3 + (i % 2) * 0.26, r: 0.05 + Math.min(0.07, sp.records / 8000), lab: sp.sci.split(' ')[0] }));
   function draw() {
-    t += 0.018;
-    const w = W, h = H;
-    const grd = ctx.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, '#041a2c'); grd.addColorStop(0.5, '#031320'); grd.addColorStop(1, '#020a13');
+    t += 0.018; const w = W, h = H;
+    const grd = ctx.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, '#041a2c'); grd.addColorStop(0.5, '#031320'); grd.addColorStop(1, '#020a13');
     ctx.fillStyle = grd; ctx.fillRect(0, 0, w, h);
-    // echogram texture rows
     const rows = 26, bw = 4;
     for (let y = 0; y < rows; y++) {
-      const yn = y / rows;
-      const band = yn < 0.5 ? 0 : 1;
-      const base = band === 0 ? 0.05 : 0.04;
+      const yn = y / rows, band = yn < 0.5 ? 0 : 1, base = band === 0 ? 0.05 : 0.04;
       for (let x = 0; x < w; x += bw) {
         const p = x / w;
         const v = Math.sin(p * 18 + t * 2 + band * 3.1) * 0.5 + 0.5;
@@ -276,165 +247,51 @@ function initEcho() {
         ctx.fillRect(x, yn * h + Math.sin(p * 9 + t) * 4, bw, h / rows + 1);
       }
     }
-    // fish school blips
     blips.forEach((b, i) => {
-      const bx = (b.x + Math.sin(t * 0.5 + i) * 0.02) * w;
-      const by = (b.y + Math.cos(t * 0.4 + i) * 0.015) * h;
-      const rr = b.r * h;
-      const g = ctx.createRadialGradient(bx, by, 0, bx, by, rr);
-      g.addColorStop(0, 'rgba(110,231,183,.7)'); g.addColorStop(0.5, 'rgba(52,211,153,.25)'); g.addColorStop(1, 'rgba(52,211,153,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, rr, 0, 7); ctx.fill();
+      const bx = (b.x + Math.sin(t * 0.5 + i) * 0.02) * w, by = (b.y + Math.cos(t * 0.4 + i) * 0.015) * h, rr = b.r * h;
+      const gg = ctx.createRadialGradient(bx, by, 0, bx, by, rr); gg.addColorStop(0, 'rgba(110,231,183,.7)'); gg.addColorStop(0.5, 'rgba(52,211,153,.25)'); gg.addColorStop(1, 'rgba(52,211,153,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(bx, by, rr, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(167,243,208,.85)'; ctx.font = '9px Inter, sans-serif';
-      ctx.fillText(b.lab + ' · ' + species[i].records + ' 筆', bx + rr * 0.55, by + 3);
+      ctx.fillText(b.lab + ' · ' + species[i].records + ' ' + TT('筆','rec'), bx + rr * 0.55, by + 3);
     });
-    // divider + labels
     ctx.strokeStyle = 'rgba(56,189,248,.35)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(125,211,252,.85)'; ctx.font = '600 10px Inter, sans-serif';
-    ctx.fillText('18 kHz', 12, 18); ctx.fillStyle = 'rgba(110,231,183,.85)'; ctx.fillText('38 kHz', 12, h / 2 + 18);
+    ctx.fillStyle = 'rgba(125,211,252,.85)'; ctx.font = '600 10px Inter, sans-serif'; ctx.fillText('18 kHz', 12, 18);
+    ctx.fillStyle = 'rgba(110,231,183,.85)'; ctx.fillText('38 kHz', 12, h / 2 + 18);
     ctx.fillStyle = 'rgba(125,211,252,.45)'; ctx.font = '8.5px Inter, sans-serif'; ctx.fillText('10 NM', w - 48, 16);
-    // grid
     ctx.strokeStyle = 'rgba(56,189,248,.07)'; ctx.lineWidth = 1;
     for (let x = 0; x < w; x += Math.max(40, w / 12)) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
     raf = requestAnimationFrame(draw);
   }
   draw();
 }
-
-/* ============================================================
-   CANVAS: underwater scene (scene 1)
-   ============================================================ */
-function initUnderwater() {
-  const cv = document.getElementById('uwCanvas');
-  const ctx = cv.getContext('2d');
-  let W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 1.5);
-  function resize() {
-    const r = cv.getBoundingClientRect(); W = Math.max(320, r.width); H = Math.max(240, r.height);
-    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize(); addEventListener('resize', resize);
-  const fish = [];
-  const totalFish = Math.min(140, 26 + Math.round(Math.log10((st.speciesTotal || 10) + 1) * 22));
-  for (let i = 0; i < totalFish; i++) {
-    fish.push({ x: Math.random(), y: 0.25 + Math.random() * 0.5, s: 0.6 + Math.random() * 0.9, sp: Math.random() < 0.5 ? 1 : -1, ph: Math.random() * 6.28 });
-  }
-  const bubbles = Array.from({ length: 24 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, v: 0.01 + Math.random() * 0.02 }));
-  let t = 0;
-  function draw() {
-    t += 0.016; const w = W, h = H;
-    // water gradient
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0d5a86'); g.addColorStop(0.35, '#06385c'); g.addColorStop(0.7, '#031e34'); g.addColorStop(1, '#020d17');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // sun rays
-    for (let i = 0; i < 5; i++) {
-      const x = w * (0.15 + i * 0.18) + Math.sin(t * 0.25 + i) * 28;
-      const rg = ctx.createLinearGradient(x, 0, x - 80, h * 0.8);
-      rg.addColorStop(0, 'rgba(125,211,252,.12)'); rg.addColorStop(1, 'rgba(125,211,252,0)');
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(x - 22, 0); ctx.lineTo(x + 22, 0); ctx.lineTo(x - 90, h * 0.85); ctx.lineTo(x - 170, h * 0.85); ctx.closePath(); ctx.fill();
-    }
-    // seabed
-    ctx.fillStyle = '#04121d'; ctx.beginPath(); ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += 20) ctx.lineTo(x, h - 50 - Math.sin(x * 0.012) * 14 - Math.sin(x * 0.03) * 5);
-    ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(56,189,248,.14)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(w * 0.1 * i + 40, h - 34 - (i % 2) * 12); ctx.quadraticCurveTo(w * 0.1 * i + 60, h - 80, w * 0.1 * i + 48 + Math.sin(t + i) * 8, h - 120 - i * 5); ctx.stroke(); }
-    // fish schools
-    fish.forEach((fsh, i) => {
-      const fx = ((fsh.x + t * 0.014 * fsh.sp + 1) % 1.2 - 0.1) * w;
-      const fy = (fsh.y + Math.sin(t * 0.7 + fsh.ph) * 0.02) * h;
-      ctx.save(); ctx.translate(fx, fy); ctx.scale(fsh.sp * fsh.s, fsh.s);
-      ctx.fillStyle = 'rgba(110,231,183,' + (0.45 + 0.3 * Math.sin(fsh.ph)) + ')';
-      ctx.beginPath(); ctx.ellipse(0, 0, 7, 2.6, 0, 0, 6.28); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-12, -3.5); ctx.lineTo(-12, 3.5); ctx.closePath(); ctx.fill();
-      ctx.restore();
-    });
-    // AUV
-    const ax = w * 0.5 + Math.sin(t * 0.4) * w * 0.1, ay = h * 0.62 + Math.cos(t * 0.3) * 16;
-    ctx.save(); ctx.translate(ax, ay);
-    // sonar cone
-    const sg = ctx.createRadialGradient(0, 0, 4, 0, 0, 220);
-    sg.addColorStop(0, 'rgba(34,211,238,.22)'); sg.addColorStop(1, 'rgba(34,211,238,0)');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(34, 0); ctx.arc(34, 0, 220, -0.34, 0.34); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(34,211,238,.35)'; ctx.beginPath(); ctx.arc(30, 0, 60 + (t * 40) % 120, -0.34, 0.34); ctx.stroke();
-    // hull
-    ctx.fillStyle = 'rgba(226,244,255,.95)'; ctx.beginPath(); ctx.ellipse(0, 0, 48, 15, 0, 0, 6.28); ctx.fill();
-    ctx.fillStyle = '#0f5c85'; ctx.fillRect(-16, -15, 20, 30);
-    ctx.fillStyle = 'rgba(13,20,29,.9)'; ctx.fillRect(-52, -10, 10, 20);
-    ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(36, 0, 4, 0, 6.28); ctx.fill();
-    ctx.fillStyle = 'rgba(226,244,255,.55)'; ctx.beginPath(); ctx.moveTo(-44, 0); ctx.lineTo(-62, -12); ctx.lineTo(-58, 0); ctx.lineTo(-62, 12); ctx.closePath(); ctx.fill();
-    ctx.font = '600 9px Inter, sans-serif'; ctx.fillStyle = 'rgba(159,224,255,.8)'; ctx.fillText('AUV · ' + st.ndbc, -26, 30);
-    ctx.restore();
-    // bubbles
-    bubbles.forEach(b => {
-      b.y -= b.v * 0.6; if (b.y < -0.05) { b.y = 1.05; b.x = Math.random(); }
-      ctx.strokeStyle = 'rgba(186,230,253,.28)'; ctx.beginPath(); ctx.arc(b.x * w, b.y * h, b.r, 0, 6.28); ctx.stroke();
-    });
-    // vignette
-    const vg = ctx.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,8,16,.55)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
-    raf = requestAnimationFrame(draw);
-  }
-  draw();
-}
-
-/* ============================================================
-   CANVAS: AIS radar (scene 3)
-   ============================================================ */
 function initRadar() {
-  const cv = document.getElementById('radarCanvas');
-  const ctx = cv.getContext('2d');
+  const cv = document.getElementById('radarCanvas'); const ctx = cv.getContext('2d');
   let size = 600, dpr = Math.min(devicePixelRatio || 1, 2), sweep = 0;
   function resize() { const r = cv.getBoundingClientRect(); size = Math.max(260, Math.min(r.width, r.height)); cv.width = size * dpr; cv.height = size * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   resize(); addEventListener('resize', resize);
-  // relative vessel positions (km), scale: 220 km radius
   const Rmax = 220;
-  const blips = st.vessels.map(v => {
-    const dx = (v.lng - st.lng) * Math.cos(st.lat * Math.PI / 180) * 111.32;
-    const dy = (v.lat - st.lat) * 111.32;
-    const d = Math.sqrt(dx * dx + dy * dy);
-    return { v: v, dx: dx, dy: dy, d: d };
-  }).filter(b => b.d <= Rmax * 1.05);
+  const blips = st.vessels.map(v => { const dx = (v.lng - st.lng) * Math.cos(st.lat * Math.PI / 180) * 111.32, dy = (v.lat - st.lat) * 111.32; return { v: v, dx: dx, dy: dy, d: Math.sqrt(dx * dx + dy * dy) }; }).filter(b => b.d <= Rmax * 1.05);
   function draw() {
-    sweep += 0.012;
-    const w = size, h = size, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.44;
+    sweep += 0.012; const w = size, h = size, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.44;
     ctx.clearRect(0, 0, w, h);
-    // bg
-    ctx.fillStyle = 'rgba(2,10,20,.0)'; ctx.fillRect(0, 0, w, h);
-    // rings
-    for (let i = 1; i <= 4; i++) {
-      ctx.strokeStyle = i === 4 ? 'rgba(56,189,248,.35)' : 'rgba(56,189,248,.12)';
-      ctx.lineWidth = i === 4 ? 1.4 : 1; ctx.beginPath(); ctx.arc(cx, cy, R * i / 4, 0, 6.28); ctx.stroke();
-    }
-    // cross lines
+    for (let i = 1; i <= 4; i++) { ctx.strokeStyle = i === 4 ? 'rgba(56,189,248,.35)' : 'rgba(56,189,248,.12)'; ctx.lineWidth = i === 4 ? 1.4 : 1; ctx.beginPath(); ctx.arc(cx, cy, R * i / 4, 0, 6.28); ctx.stroke(); }
     ctx.strokeStyle = 'rgba(56,189,248,.1)'; ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
-    // diagonal
     for (let a = 45; a < 360; a += 90) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a * Math.PI / 180) * R, cy + Math.sin(a * Math.PI / 180) * R); ctx.stroke(); }
-    // sweep
     const ang = sweep % 6.283;
-    const cg = ctx.createConicGradient ? null : null;
-    ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, R, ang - 0.55, ang); ctx.closePath();
-    const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-    sg.addColorStop(0, 'rgba(34,211,238,.16)'); sg.addColorStop(1, 'rgba(34,211,238,.01)');
-    ctx.fillStyle = sg; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, ang - 0.55, ang); ctx.closePath();
+    const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); sg.addColorStop(0, 'rgba(34,211,238,.16)'); sg.addColorStop(1, 'rgba(34,211,238,.01)'); ctx.fillStyle = sg; ctx.fill(); ctx.restore();
     ctx.strokeStyle = 'rgba(125,211,252,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); ctx.stroke();
-    // blips
     blips.forEach(b => {
-      const x = cx + (b.dx / Rmax) * R;
-      const y = cy - (b.dy / Rmax) * R; // north up
-      const col = b.v.suspicious ? '#ef4444' : '#60a5fa';
-      ctx.beginPath(); ctx.arc(x, y, b.v.suspicious ? 5 : 3.2, 0, 6.28);
-      ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+      const x = cx + (b.dx / Rmax) * R, y = cy - (b.dy / Rmax) * R; const col = b.v.suspicious ? '#ef4444' : '#60a5fa';
+      ctx.beginPath(); ctx.arc(x, y, b.v.suspicious ? 5 : 3.2, 0, 6.28); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
       if (b.v.suspicious) { ctx.strokeStyle = 'rgba(239,68,68,.5)'; ctx.beginPath(); ctx.arc(x, y, 10 + 3 * Math.sin(sweep * 6), 0, 6.28); ctx.stroke(); }
       ctx.fillStyle = b.v.suspicious ? 'rgba(254,202,202,.95)' : 'rgba(191,219,254,.85)';
       ctx.font = (b.v.suspicious ? '700 ' : '500 ') + '8.5px Inter, sans-serif';
       ctx.fillText((b.v.name || '').slice(0, 14), x + 8, y + 3);
     });
-    // station center
     ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 6.28); ctx.fillStyle = '#22d3ee'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0;
     ctx.strokeStyle = 'rgba(34,211,238,.6)'; ctx.beginPath(); ctx.arc(cx, cy, 12 + 6 * Math.sin(sweep * 4), 0, 6.28); ctx.stroke();
     ctx.fillStyle = 'rgba(159,224,255,.9)'; ctx.font = '600 10px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(st.ndbc, cx, cy + 26); ctx.textAlign = 'left';
-    // range labels
     ctx.fillStyle = 'rgba(111,159,186,.75)'; ctx.font = '8px Inter, sans-serif';
     ctx.fillText('55 km', cx + R * 0.25 + 4, cy - 5); ctx.fillText('110 km', cx + R * 0.5 + 4, cy - 5); ctx.fillText('220 km', cx + R * 0.97 - 22, cy - 5);
     ctx.fillText('N', cx - 3, cy - R - 8);
