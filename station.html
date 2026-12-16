@@ -65,9 +65,21 @@
   .scroll::-webkit-scrollbar { width: 3px; }
   .scroll::-webkit-scrollbar-thumb { background: rgba(56,189,248,.3); border-radius: 3px; }
 
-  .s1 { position: relative; height: 100%; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,.25); background: #020b16; }
-  #f3d { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
-  .s1 .badge { position: absolute; left: 12px; bottom: 10px; z-index: 5; font-size: 8px; color: #9fd4ee; background: rgba(3,14,26,.8); border: 1px solid rgba(56,189,248,.18); border-radius: 7px; padding: 4px 7px; pointer-events: none; }
+  .s1 { position: relative; height: 100%; border-radius: 0; overflow: hidden; background: #020b16; }
+  #auv3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .s1 .hud { position: absolute; inset: 0; padding: 14px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .s1 .hud .hcol { width: 236px; display: flex; flex-direction: column; gap: 8px; }
+  .hudcard { background: rgba(3,16,30,.78); border: 1px solid rgba(56,189,248,.22); border-radius: 12px; padding: 9px 11px; backdrop-filter: blur(8px); }
+  .hudcard .hk { font-size: 8px; color: #6fb2d2; letter-spacing: .14em; text-transform: uppercase; }
+  .hudcard .hv { font-size: 16px; font-weight: 800; color: #eafcff; margin-top: 2px; }
+  .hudcard .hs { font-size: 8.5px; color: #8fc4df; margin-top: 3px; line-height: 1.45; }
+  .hudcard .kv2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .hudcard .kv2 div { font-size: 8px; color: #6f9fba; }
+  .hudcard .kv2 b { display: block; font-size: 12px; color: #e8f9ff; font-family: 'Inter',monospace; margin-top: 1px; }
+  .hud-top { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); text-align: center; background: rgba(3,14,26,.72); border: 1px solid rgba(56,189,248,.2); border-radius: 999px; padding: 7px 16px; backdrop-filter: blur(8px); }
+  .hud-top .a { font-size: 12px; font-weight: 800; letter-spacing: .16em; color: #a8f0ff; }
+  .hud-top .b { font-size: 8.5px; color: #7fb6d6; margin-top: 2px; letter-spacing: .06em; }
+  .s1 .badge { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5; font-size: 8px; color: #9fd4ee; background: rgba(3,14,26,.8); border: 1px solid rgba(56,189,248,.18); border-radius: 7px; padding: 4px 8px; pointer-events: none; white-space: nowrap; }
 
   .s2 { display: grid; grid-template-columns: 1.25fr .9fr; grid-template-rows: auto 1fr; gap: 10px; height: 100%; }
   .s2 .gauge-card { padding: 12px; display: flex; flex-direction: column; }
@@ -90,6 +102,8 @@
   .s3 .side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .s3 .side .card { flex: 1; }
   @media (max-width: 1000px) {
+    .s1 .hud .hcol:first-child { width: 180px; }
+    .s1 .hud .hcol:last-child { display: none; }
     .scene-tabs { display: none; }
     .ttl { font-size: 11px; }
     .s0 { grid-template-rows: 190px 1fr; }
@@ -106,6 +120,8 @@
 <header id="hdr"></header>
 <main class="stage" id="stage"></main>
 <script src="ocean-data.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="assets/auv3d.js"></script>
 <script>
 const S = window.OCEAN_STATIONS || [];
 const META = window.OCEAN_META || {};
@@ -182,7 +198,30 @@ if (variant === 0) {
   initEcho();
 } else if (variant === 1) {
   stage.classList.add('full');
-  stage.innerHTML = '<div class="s1"><iframe id="f3d" src="station3d.html?id=' + st.id + '&embed=1&lang=' + lang + '"></iframe><div class="badge">' + TT('3D 第一視角跟隨 · 沿用上一版單站網站','3D First-Person Chase · original single-station site') + '</div></div>';
+  stage.innerHTML =
+    '<div class="s1"><canvas id="auv3d"></canvas>' +
+    '<div class="hud">' +
+      '<div class="hcol">' +
+        '<div class="hudcard"><div class="hk">' + TT('自主水下潛航器 · 沙盒場景','Autonomous AUV · sandbox') + '</div><div class="hv">' + dispName(st) + '</div><div class="hs">NDBC ' + st.ndbc + ' · ' + f(st.lat, 2) + '°, ' + f(st.lng, 2) + '°</div>' +
+          '<div class="kv2"><div>' + TT('水深','Depth') + '<b id="hud-depth">—</b></div><div>' + TT('航向','Heading') + '<b id="hud-yaw">—</b></div><div>SST<b>' + f(st.sst) + '°C</b></div><div>' + TT('浪高','Wave') + '<b>' + f(st.wave) + 'm</b></div></div></div>' +
+        '<div class="hudcard"><div class="hk">' + TT('目標魚群','Target school') + '</div><div class="hv" style="font-size:12px;font-style:italic" id="hud-target">—</div><div class="hs" id="hud-heading">' + TT('方向','Heading') + ' —</div><div class="hs" id="hud-sonar">' + TT('聲吶：待命','Sonar: idle') + '</div></div>' +
+      '</div>' +
+      '<div class="hud-top"><div class="a">' + TT('自動追蹤魚群模式','AUTO CHASE MODE') + '</div><div class="b">' + TT('鏡頭跟隨 AUV · 無需操作','Camera follows the AUV · no controls needed') + '</div></div>' +
+      '<div class="hcol">' +
+        '<div class="hudcard"><div class="hk">' + TT('關鍵數據','Key data') + '</div><div class="kv2"><div>' + TT('魚種記錄','Fish records') + '<b>' + Number(st.speciesTotal || 0).toLocaleString() + '</b></div><div>' + TT('活躍指數','Activity') + '<b>' + (st.speciesTotal ? Math.min(100, Math.round(Math.log10(st.speciesTotal + 1) * 21)) : 0) + '/100</b></div><div>' + TT('AIS 船隻','AIS vessels') + '<b>' + st.vessels.length + '</b></div><div>' + TT('疑似異常','Suspicious') + '<b>' + suspCount() + '</b></div></div></div>' +
+        '<div class="hudcard"><div class="hk">OBIS ' + TT('魚種','species') + '</div><div class="hs" style="margin-top:4px">' + (species.slice(0, 3).map(x => '<i>' + x.sci + '</i> · ' + x.records + ' ' + TT('筆','rec')).join('<br>') || '—') + '</div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="badge">' + TT('AUV 自主巡航 · 追尾第一視角 · 資料驅動場景','AUV autonomous patrol · chase camera · data-driven scene') + '</div></div>';
+  window.__auvHud = function (state, tgt, dist, fps) {
+    const q = id => document.getElementById(id);
+    if (q('hud-depth')) q('hud-depth').textContent = (-state.pos.y).toFixed(1) + ' m';
+    if (q('hud-yaw')) q('hud-yaw').textContent = ((state.yaw * 180 / Math.PI % 360 + 360) % 360).toFixed(0) + '°';
+    if (q('hud-target')) q('hud-target').textContent = tgt.name;
+    if (q('hud-heading')) q('hud-heading').textContent = TT('方向','Heading') + ' ' + ((state.yaw * 180 / Math.PI % 360 + 360) % 360).toFixed(0) + '° · ' + TT('距離','range') + ' ' + dist.toFixed(0) + ' m';
+    if (q('hud-sonar')) q('hud-sonar').textContent = TT('聲吶：主動脈衝 200 kHz · 目標鎖定','Sonar: active 200 kHz pulse · target lock');
+  };
+  requestAnimationFrame(function () { window.initAUVChase(document.getElementById('auv3d'), st, lang); });
 } else if (variant === 2) {
   const pct = (v, min, max) => Math.max(0, Math.min(1, (Number(v) - min) / (max - min)));
   const g = (label, val, unit, p, col) => {

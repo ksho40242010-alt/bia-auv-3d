@@ -45,7 +45,7 @@
   @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 
   /* ---------- app grid ---------- */
-  #app { position: relative; z-index: 10; height: calc(100vh - 54px); padding: 10px 12px 12px; display: grid; grid-template-columns: 296px 1fr 336px; gap: 10px; }
+  #app { position: relative; z-index: 10; height: calc(100vh - 54px); padding: 10px 12px 12px; display: grid; grid-template-columns: 288px 1fr 352px; gap: 10px; }
   .glass { background: rgba(4,17,32,.88); border: 1px solid rgba(56,189,248,.18); box-shadow: 0 14px 40px rgba(0,0,0,.42); border-radius: 16px; }
   #left, #right { overflow: hidden; display: flex; flex-direction: column; padding: 12px; min-height: 0; }
   #right { overflow-y: auto; display: block; }
@@ -68,16 +68,16 @@
   .side-foot { margin-top: 8px; border-top: 1px solid rgba(56,189,248,.12); padding-top: 6px; font-size: 8px; color: #5f8ca6; line-height: 1.55; }
 
   #station-list { display: flex; flex-direction: column; gap: 4px; }
-  .st-row { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 9px; cursor: pointer; background: rgba(5,20,37,.55); border: 1px solid rgba(56,189,248,.1); transition: all .16s; }
+  .st-row { display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 10px; cursor: pointer; background: rgba(5,20,37,.55); border: 1px solid rgba(56,189,248,.1); transition: all .16s; }
   .st-row:hover { background: rgba(11,42,70,.8); border-color: rgba(56,189,248,.32); }
   .st-row.active { background: rgba(12,76,112,.45); border-color: rgba(34,211,238,.6); }
   .st-row.alert { border-left: 3px solid #ef4444; background: rgba(55,11,13,.45); }
   .st-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
   .st-row.alert .st-dot { background: #ef4444; box-shadow: 0 0 9px #ef4444; animation: blink 1.2s infinite; }
   .st-mm { flex: 1; min-width: 0; }
-  .st-n { font-size: 10.5px; font-weight: 700; color: #e3f5ff; display: flex; align-items: center; gap: 4px; line-height: 1.25; }
+  .st-n { font-size: 11px; font-weight: 700; color: #e3f5ff; display: flex; align-items: center; gap: 5px; line-height: 1.3; }
   .st-n span { font-size: 8.5px; color: #5f8ca6; font-weight: 500; font-family: 'Inter',monospace; }
-  .st-e { font-size: 8.5px; color: #6998b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .st-e { font-size: 8.8px; color: #6998b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .st-tg { font-size: 8.5px; font-weight: 700; padding: 2px 5px; border-radius: 6px; white-space: nowrap; }
   .tg-ok { color: #7dd3fc; background: rgba(14,165,233,.14); }
   .tg-red { color: #fca5a5; background: rgba(239,68,68,.2); border: 1px solid rgba(239,68,68,.32); }
@@ -105,7 +105,6 @@
   /* ---------- map ---------- */
   #map-wrap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,.22); background: radial-gradient(900px 600px at 55% 45%, #0b3552, #041524 70%, #020b14); box-shadow: 0 18px 50px rgba(0,0,0,.5), inset 0 0 80px rgba(2,10,20,.5); min-height: 0; }
   #map { position: absolute; inset: 0; z-index: 1; background: transparent; }
-  #map::after { content:''; position: absolute; inset: 0; pointer-events: none; z-index: 500; box-shadow: inset 0 0 90px rgba(2,8,16,.75); }
   #map-wrap.hide-fish .fish-school, #map-wrap.hide-fish .fish-label { display: none !important; }
   #map-wrap.hide-fish .fish-zone { display: none; }
   #map-wrap.hide-vessels .vessel-node, #map-wrap.hide-vessels .v-label { display: none !important; }
@@ -120,7 +119,7 @@
   .leaflet-tooltip { background: rgba(3,16,30,.97) !important; border: 1px solid rgba(56,189,248,.35) !important; color: #dff1ff !important; font-size: 10px !important; border-radius: 8px !important; box-shadow: 0 8px 24px rgba(0,0,0,.55) !important; padding: 6px 8px !important; }
   .leaflet-tooltip-top:before { border-top-color: rgba(56,189,248,.35) !important; }
   .leaflet-overlay-pane svg { overflow: visible; }
-  path.country { fill: #0d2538; stroke: rgba(84,163,204,.5); stroke-width: .45; filter: drop-shadow(0 0 2px rgba(34,160,210,.10)); }
+  path.country { fill: #0d2538; stroke: rgba(84,163,204,.5); stroke-width: .45; }
 
   .ocean-label { font-size: 23px; font-weight: 800; letter-spacing: .46em; color: rgba(125,211,252,.16); white-space: nowrap; pointer-events: none; text-shadow: 0 0 22px rgba(2,10,21,.9); }
 
@@ -149,7 +148,9 @@
   .fish-zone { fill: rgba(52,211,153,.07); stroke: rgba(52,211,153,.32); stroke-width: 1; stroke-dasharray: 5 6; }
   @keyframes zonePulse { 0%,100% { stroke-opacity: .25; } 50% { stroke-opacity: .55; } }
   .fish-zone { animation: zonePulse 5s ease-in-out infinite; }
-  .fish-marker { transition: transform .9s linear !important; }
+  #map-wrap.zoom-low .fish-marker, #map-wrap.zoom-low .fish-label { display: none !important; }
+  #map-wrap.zoom-mid .fish-label, #map-wrap.zoom-mid .st-label { display: none !important; }
+  .fish-marker { transition: transform .55s linear !important; }
   .fish-school { position: relative; width: 0; height: 0; }
   .fish-school svg { position: absolute; left: -13px; top: -8px; width: 26px; height: 16px; filter: drop-shadow(0 0 6px rgba(52,211,153,.75)); }
   .fish-school svg path { fill: #34d399; stroke: rgba(236,255,248,.8); stroke-width: .6; }
@@ -183,7 +184,16 @@
   .pill.red { color: #fecaca; background: rgba(239,68,68,.2); border: 1px solid rgba(239,68,68,.5); }
   .scene-link { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0 0 8px; padding: 7px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; color: #031a2b; background: linear-gradient(135deg,#38bdf8,#22d3ee); text-decoration: none; }
   .scene-link:hover { filter: brightness(1.08); }
-  .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+  .grid6 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 11px; }
+  .grid6 .mx { padding: 8px 9px; border-radius: 10px; }
+  .grid6 .mx .v { font-size: 15px; }
+  .grid6 .mx .k { font-size: 8.5px; margin-top: 2px; }
+  .src-details { background: rgba(7,26,46,.55); border: 1px solid rgba(56,189,248,.15); border-radius: 10px; padding: 0 9px; }
+  .src-details summary { cursor: pointer; padding: 9px 0; font-size: 9.5px; font-weight: 700; color: #8fd4f2; list-style: none; display: flex; justify-content: space-between; }
+  .src-details summary::-webkit-details-marker { display: none; }
+  .src-details summary:after { content: '+'; color: #5f8ca6; }
+  .src-details[open] summary:after { content: '−'; }
+  .src-details .src { border: none; background: transparent; padding: 0 0 6px; }
   .mx { background: rgba(6,24,44,.65); border: 1px solid rgba(56,189,248,.13); border-radius: 8px; padding: 5px 6px; }
   .mx .v { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: #e8f9ff; }
   .mx .v small { font-size: 7.5px; color: #6f9fba; font-weight: 500; margin-left: 1px; }
@@ -193,10 +203,10 @@
   .dsec-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
   .dsec-h .t { font-size: 10px; font-weight: 700; color: #9de0ff; display: flex; gap: 5px; align-items: center; }
   .dsec-h .s { font-size: 8px; color: #5f8ca6; }
-  .sp-row, .v-row { background: rgba(5,20,37,.5); border: 1px solid rgba(56,189,248,.1); border-radius: 8px; padding: 5px 7px; margin-bottom: 4px; }
+  .sp-row, .v-row { background: rgba(5,20,37,.5); border: 1px solid rgba(56,189,248,.1); border-radius: 9px; padding: 7px 8px; margin-bottom: 5px; }
   .sp-top { display: flex; justify-content: space-between; gap: 6px; }
-  .sp-name { font-size: 9.5px; font-weight: 600; color: #c8f7e3; font-style: italic; }
-  .sp-n { font-size: 8.5px; color: #6ee7b7; font-family: 'Inter',monospace; }
+  .sp-name { font-size: 10px; font-weight: 600; color: #c8f7e3; font-style: italic; }
+  .sp-n { font-size: 9px; color: #6ee7b7; font-family: 'Inter',monospace; }
   .sp-bar { height: 3px; border-radius: 3px; background: rgba(148,163,184,.16); margin-top: 3px; overflow: hidden; }
   .sp-bar i { display: block; height: 100%; background: linear-gradient(90deg,#059669,#34d399); border-radius: 3px; }
   .sp-meta { font-size: 7.5px; color: #5f8ca6; margin-top: 2px; display: flex; justify-content: space-between; }
@@ -205,8 +215,8 @@
   .v-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; background: #60a5fa; box-shadow: 0 0 7px #3b82f6; }
   .v-row.susp .v-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation: blink 1s infinite; }
   .v-b { min-width: 0; flex: 1; }
-  .v-n { font-size: 9px; font-weight: 700; color: #e6f5ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .v-m { font-size: 7.8px; color: #769fbb; margin-top: 1px; line-height: 1.35; }
+  .v-n { font-size: 10px; font-weight: 700; color: #e6f5ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-m { font-size: 8.2px; color: #769fbb; margin-top: 2px; line-height: 1.4; }
   .v-row.susp .v-m { color: #fca5a5; }
   .v-flag { font-size: 7px; font-weight: 700; color: #8fc4df; background: rgba(56,189,248,.12); border-radius: 4px; padding: 1px 4px; margin-left: 4px; }
   .src { background: rgba(7,26,46,.68); border: 1px solid rgba(56,189,248,.16); border-radius: 9px; padding: 6px 8px; }
@@ -408,7 +418,7 @@ let T = I18N[lang];
 const STATIONS = (window.OCEAN_STATIONS || []).slice();
 const META = window.OCEAN_META || {};
 let map, currentRegion = 'all', selectedId = (STATIONS.find(s => s.vessels.some(v => v.suspicious)) || STATIONS[0] || {}).id;
-let currentView = 'list';
+let currentView = 'list', vesselLayer;
 const markers = { st: {}, vessels: {}, fish: [], zones: [] };
 const TRAILS = {};
 const WRAP = [-360, 0, 360];
@@ -448,21 +458,23 @@ function init() {
   setTimeout(() => { map.invalidateSize(); fitRegion(currentRegion, false); }, 250);
 }
 function shiftGeo(geo, delta) {
-  // clone geometry with longitude shift via coordsToLatLng
+  // clone geometry with longitude shift via coordsToLatLng (rendered on canvas)
   return L.geoJSON(geo, {
     interactive: false,
     coordsToLatLng: c => L.latLng(c[1], c[0] + delta),
-    style: () => ({ fillColor: '#0d2538', fillOpacity: 1, color: 'rgba(84,163,204,.5)', weight: 0.45, className: 'country' })
+    style: () => ({ fillColor: '#0d2538', fillOpacity: 1, color: 'rgba(84,163,204,.5)', weight: 0.45 })
   });
 }
 function initMap() {
   map = L.map('map', {
     center: [20, -80], zoom: 2, minZoom: 2, maxZoom: 8, zoomControl: false, attributionControl: true,
-    zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 100, wheelDebounceTime: 30,
-    inertia: true, easeLinearity: 0.2, worldCopyJump: false, fadeAnimation: true, markerZoomAnimation: true
+    preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 100, wheelDebounceTime: 25,
+    inertia: true, easeLinearity: 0.2, worldCopyJump: false, fadeAnimation: true, markerZoomAnimation: true,
+    maxBounds: [[-85, -185], [85, 185]], maxBoundsViscosity: 0.8
   });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   L.control.scale({ position: 'bottomright', imperial: false }).addTo(map);
+  vesselLayer = L.layerGroup().addTo(map);
 
   if (window.WORLD_GEO) { WRAP.forEach(off => shiftGeo(window.WORLD_GEO, off).addTo(map)); }
 
@@ -483,91 +495,84 @@ function initMap() {
 function syncZoom() {
   const z = map.getZoom();
   const wrap = document.getElementById('map-wrap');
-  wrap.classList.toggle('zoom-low', z < 3.75);   // zones only below 3.75
-  wrap.classList.toggle('zoom-mid', z < 4.75);   // labels/vessels need >=4.75
-  // hide fish-school markers + vessel icons below threshold via inline style on nodes
-  document.querySelectorAll('.fish-school, .vessel-node').forEach(el => { el.style.display = z < 3.75 ? 'none' : ''; });
-  document.querySelectorAll('.fish-label, .v-label, .st-label').forEach(el => { el.style.display = z < 4.25 ? 'none' : ''; });
+  wrap.classList.toggle('zoom-low', z < 3.5);
+  wrap.classList.toggle('zoom-mid', z < 4.25);
+  // vessels are canvas circle markers in a layer group; only add them when zoomed in
+  if (vesselLayer) {
+    if (z >= 3.5 && !map.hasLayer(vesselLayer)) vesselLayer.addTo(map);
+    else if (z < 3.5 && map.hasLayer(vesselLayer)) map.removeLayer(vesselLayer);
+  }
 }
 function stationIcon(s) {
   const cls = (stationAlert(s) ? 'alert ' : '') + (s.id === selectedId ? 'selected' : '');
   return L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="st-node ' + cls + '"><span class="st-ring"></span><span class="st-ring r2"></span><span class="st-core"></span><span class="st-label">' + esc(dispName(s)) + '</span></div>' });
 }
-function vesselIcon(v) {
-  const cls = v.suspicious ? 'susp' : 'legal';
-  const rot = (v.cog != null ? v.cog : (v.heading != null ? v.heading : 0));
-  return L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="vessel-node ' + cls + '"><svg viewBox="0 0 14 18" style="transform:rotate(' + rot + 'deg)"><path d="M7 1 L13 17 L7 14 L1 17 Z"/></svg><span class="v-label">' + (v.suspicious ? '⚠ ' : '') + esc((v.name || '').slice(0, 16)) + '</span></div>' });
-}
 function fishIcon(s, heading) {
-  const name = s.species && s.species[0] ? s.species[0].sci : 'Fish';
   return L.divIcon({ className: 'fish-marker', iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="fish-school"><svg viewBox="0 0 26 16" style="transform:rotate(' + heading + 'deg)"><path d="M17 8 C14 3.5 7 3.5 4 8 C7 12.5 14 12.5 17 8 Z M4 8 L0 4.5 L1.5 8 L0 11.5 Z"/><circle cx="12" cy="6.8" r=".7" fill="#062a1e"/></svg><span class="fish-label">' + esc(dispName(s)) + ' · ' + T.fishSchoolLabel + '</span></div>' });
 }
+function vesselMarker(s, v) {
+  const m = L.circleMarker([v.lat, v.lng], {
+    radius: v.suspicious ? 5.2 : 3.3,
+    color: v.suspicious ? '#fee2e2' : '#dbeafe',
+    weight: v.suspicious ? 1.2 : 0.8,
+    fillColor: v.suspicious ? '#ef4444' : '#5f9ff5',
+    fillOpacity: v.suspicious ? 1 : 0.92
+  }).on('click', () => selectStation(s.id, false));
+  m.bindTooltip('<b>' + esc(v.name || '—') + '</b><br>' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn<br>MMSI ' + v.mmsi + '<br>' + (v.suspicious ? '<span style="color:#fca5a5">⚠ AIS</span>' : esc(v.destination || 'AIS')), { direction: 'top', offset: [0, -6], opacity: .96 });
+  return m;
+}
 function addStationLayers(s) {
-  // OBIS-based activity zone (green translucent area) — indicative range, not a real boundary
+  // OBIS-based activity zone (single canvas circle)
   const rec = Math.max(1, s.speciesTotal || 1);
   const radiusKm = Math.min(650, 90 + Math.log10(rec + 1) * 110);
-  WRAP.forEach(off => {
-    if (s.speciesTotal > 0) {
-      const zone = L.circle([s.lat, s.lng + off], { radius: radiusKm * 1000, className: 'fish-zone', interactive: false, fillOpacity: 0.07, color: 'rgba(52,211,153,.35)', weight: 1, dashArray: '5 6' }).addTo(map);
-      markers.zones.push(zone);
-    }
-  });
-  // station markers (wrapped copies)
-  markers.st[s.id] = WRAP.map(off => {
-    const mk = L.marker([s.lat, s.lng + off], { icon: stationIcon(s), zIndexOffset: 500 }).addTo(map)
-      .on('click', () => selectStation(s.id, true));
-    mk.bindTooltip('<b>' + esc(dispName(s)) + '</b> · ' + s.ndbc + '<br>' + esc(shortName(s)) + '<br><span style="color:#7dd3fc">' + fmt(s.sst) + '°C · ' + T.wave + ' ' + fmt(s.wave) + ' m</span>', { direction: 'top', offset: [0, -8], opacity: .96 });
-    return mk;
-  });
-  // AIS vessel markers (wrapped)
+  if (s.speciesTotal > 0) {
+    L.circle([s.lat, s.lng], { radius: radiusKm * 1000, className: 'fish-zone', interactive: false, fillColor: '#34d399', fillOpacity: 0.07, color: '#34d399', opacity: 0.35, weight: 1, dashArray: '5 6' }).addTo(map);
+  }
+  // one station marker (no wrapped copies)
+  const mk = L.marker([s.lat, s.lng], { icon: stationIcon(s), zIndexOffset: 500 }).addTo(map)
+    .on('click', () => selectStation(s.id, true));
+  mk.bindTooltip('<b>' + esc(dispName(s)) + '</b> · ' + s.ndbc + '<br>' + esc(shortName(s)) + '<br><span style="color:#7dd3fc">' + fmt(s.sst) + '°C · ' + T.wave + ' ' + fmt(s.wave) + ' m</span>', { direction: 'top', offset: [0, -8], opacity: .96 });
+  markers.st[s.id] = [mk];
+  // AIS vessels as lightweight canvas circle markers
   markers.vessels[s.id] = [];
-  s.vessels.forEach(v => {
-    WRAP.forEach(off => {
-      const m = L.marker([v.lat, v.lng + off], { icon: vesselIcon(v), zIndexOffset: 350 }).addTo(map).on('click', () => selectStation(s.id, false));
-      m.bindTooltip('<b>' + esc(v.name || '—') + '</b><br>' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn<br>MMSI ' + v.mmsi + '<br>' + (v.suspicious ? '<span style="color:#fca5a5">⚠ AIS</span>' : esc(v.destination || 'AIS')), { direction: 'top', offset: [0, -8], opacity: .96 });
-      markers.vessels[s.id].push(m);
-    });
-  });
-  // fish school marker (one per station, animated around zone) + trail
+  s.vessels.forEach(v => { const m = vesselMarker(s, v); markers.vessels[s.id].push(m); vesselLayer.addLayer(m); });
+  // fish school marker + trail
   if (s.speciesTotal > 0) {
     const heading = (s.currentDir != null ? s.currentDir : (s.windDir != null ? s.windDir : 90));
-    const mk = L.marker([s.lat, s.lng], { icon: fishIcon(s, heading), zIndexOffset: 420, interactive: true }).addTo(map);
-    mk.bindTooltip('<b>' + esc(dispName(s)) + '</b><br>' + T.fishSchoolLabel + ' · ' + T.heading + ' ' + Math.round(heading) + '°<br>' + T.fishIndex + ' ' + fishIndex(s) + ' / 100<br><span style="color:#6ee7b7">' + Number(s.speciesTotal).toLocaleString() + ' ' + T.records + '</span>', { direction: 'top', offset: [0, -8], opacity: .96 });
-    mk.on('click', () => selectStation(s.id, true));
-    const f = { st: s, mk, heading: heading, phase: Math.random() * 6.28, trail: null, points: [] };
-    // trail (shown when zoom >= 4.5)
-    f.trail = L.polyline([], { color: 'rgba(52,211,153,.5)', weight: 1.2, dashArray: '3 4', interactive: false }).addTo(map);
-    markers.fish.push(f);
+    const fm = L.marker([s.lat, s.lng], { icon: fishIcon(s, heading), zIndexOffset: 420 }).addTo(map)
+      .on('click', () => selectStation(s.id, true));
+    fm.bindTooltip('<b>' + esc(dispName(s)) + '</b><br>' + T.fishSchoolLabel + ' · ' + T.heading + ' ' + Math.round(heading) + '°<br>' + T.fishIndex + ' ' + fishIndex(s) + ' / 100<br><span style="color:#6ee7b7">' + Number(s.speciesTotal).toLocaleString() + ' ' + T.records + '</span>', { direction: 'top', offset: [0, -8], opacity: .96 });
+    const trail = L.polyline([], { color: '#34d399', opacity: 0.5, weight: 1.2, dashArray: '3 4', interactive: false }).addTo(map);
+    markers.fish.push({ st: s, mk: fm, heading, phase: Math.random() * 6.28, trail, points: [] });
   }
 }
 function refreshStationMarkers(s) {
-  (markers.st[s.id] || []).forEach((mk, i) => mk.setIcon(stationIcon(s)));
+  (markers.st[s.id] || []).forEach(mk => mk.setIcon(stationIcon(s)));
 }
 
 /* ============================================================
-   FISH MOVEMENT SIMULATION — direction from real ocean current
+   FISH MOVEMENT (animation only; direction inferred from real current)
    ============================================================ */
 function tickFish() {
+  if (document.hidden || map.getZoom() < 3.5) return;   // skip when invisible: saves CPU
   const z = map.getZoom();
   markers.fish.forEach(f => {
     const s = f.st;
-    f.phase += 0.045;
-    // lingering loop around station: radius scaled by activity; drift direction = real current dir
+    f.phase += 0.07;
     const R = 0.28 + Math.min(0.45, Math.log10((s.speciesTotal || 1) + 1) * 0.075);
     const lat = s.lat + Math.cos(f.phase) * R * 0.62 + Math.sin(f.phase * 0.31) * 0.12;
     const lng = s.lng + Math.sin(f.phase) * R / Math.max(0.35, Math.cos(s.lat * Math.PI / 180));
     f.mk.setLatLng([lat, lng]);
-    f.heading = (f.heading + (Math.sin(f.phase) > 0 ? 0.4 : -0.4)) % 360;
-    // direction arrow reflects overall drift (current dir), rotated in-place to keep motion smooth
+    f.heading = (f.heading + (Math.sin(f.phase) > 0 ? 0.5 : -0.5)) % 360;
     if (f.tick === undefined) f.tick = 0;
-    f.tick++;
-    if (f.tick % 4 === 0) {
-      const el = f.mk.getElement();
-      const svg = el && el.querySelector('svg');
+    if (++f.tick % 3 === 0) {
+      const el = f.mk.getElement(); const svg = el && el.querySelector('svg');
       if (svg) svg.style.transform = 'rotate(' + f.heading + 'deg)';
     }
-    f.points.push([lat, lng]); if (f.points.length > 16) f.points.shift();
-    f.trail.setLatLngs(z >= 4.25 ? f.points : []);
+    if (z >= 4.25) {
+      f.points.push([lat, lng]); if (f.points.length > 14) f.points.shift();
+      f.trail.setLatLngs(f.points);
+    } else if (f.points.length) { f.points = []; f.trail.setLatLngs([]); }
   });
 }
 
@@ -684,15 +689,15 @@ function renderDetail() {
   const el = document.getElementById('detail');
   const s = STATIONS.find(x => x.id === selectedId);
   if (!s) { el.innerHTML = '<div style="padding:20px;text-align:center;color:#6f9fba">—</div>'; return; }
-  const sp = (s.species || []);
+  const sp = (s.species || []).slice(0, 4);
   const maxRec = Math.max(...sp.map(x => x.records || 0), 1);
   const spRows = sp.length ? sp.map(x => '<div class="sp-row"><div class="sp-top"><span class="sp-name">' + esc(x.sci) + '</span><span class="sp-n">' + x.records + ' ' + T.records + '</span></div><div class="sp-bar"><i style="width:' + Math.max(6, Math.round(x.records / maxRec * 100)) + '%"></i></div><div class="sp-meta"><span>OBIS</span><span>' + (x.lastSeen || '—') + '</span></div></div>').join('') : '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">' + T.noSpecies + '</div>';
-  const vs = s.vessels.slice().sort((a, b) => (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm)).slice(0, 7);
-  const vRows = vs.length ? vs.map(v => '<div class="v-row ' + (v.suspicious ? 'susp' : '') + '"><span class="v-dot"></span><div class="v-b"><div class="v-n">' + (v.suspicious ? '⚠ ' : '') + esc(v.name || '—') + '<span class="v-flag">' + fmt(v.distKm, 0) + ' km</span></div><div class="v-m">' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn' + (v.destination ? ' → ' + esc(v.destination) : '') + '</div><div class="v-m">MMSI ' + v.mmsi + (v.length ? ' · ' + v.length + ' m' : '') + (v.imo ? ' · IMO ' + v.imo : '') + '</div></div></div>').join('') : '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">' + T.noVessels + '</div>';
+  const vs = s.vessels.slice().sort((a, b) => (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm)).slice(0, 3);
+  const vRows = vs.length ? vs.map(v => '<div class="v-row ' + (v.suspicious ? 'susp' : '') + '"><span class="v-dot"></span><div class="v-b"><div class="v-n">' + (v.suspicious ? '⚠ ' : '') + esc(v.name || '—') + '<span class="v-flag">' + fmt(v.distKm, 0) + ' km</span></div><div class="v-m">' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn' + (v.destination ? ' → ' + esc(v.destination) : '') + '</div></div></div>').join('') : '<div style="font-size:9px;color:#5f8ca6;padding:4px 0">' + T.noVessels + '</div>';
   const scene = s.scene || 0;
   el.innerHTML =
     '<div class="d-head"><div style="flex:1;min-width:0"><div class="d-name">' + esc(dispName(s)) + '</div><div class="d-en">NDBC ' + s.ndbc + ' · ' + regionName(s.region) + ' · ' + fmt(s.lat, 2) + '°, ' + fmt(s.lng, 2) + '°<br>' + esc(shortName(s)) + '</div></div><span class="pill ' + (stationAlert(s) ? 'red' : 'ok') + '">' + (stationAlert(s) ? '⚠ ' + T.statusAlert + ' ' + suspCount(s) : '● ' + T.statusNormal) + '</span></div>' +
-    '<a class="scene-link" href="station.html?id=' + s.id + '&scene=' + scene + '">' + T.openScene + ' #' + (scene + 1) + ' ↗</a><div class="scene-hint">' + T.sceneHint + '</div>' +
+    '<a class="scene-link" href="station.html?id=' + s.id + '&scene=' + scene + '">' + T.openScene + ' #' + (scene + 1) + ' ↗</a><div class="scene-hint" style="margin-bottom:9px">' + T.sceneHint + '</div>' +
     '<div class="grid6">' +
       '<div class="mx"><div class="v">' + fmt(s.sst) + '<small>°C</small></div><div class="k">' + T.sst + '</div></div>' +
       '<div class="mx"><div class="v">' + fmt(s.wave) + '<small>m</small></div><div class="k">' + T.wave + '</div></div>' +
@@ -701,9 +706,9 @@ function renderDetail() {
       '<div class="mx"><div class="v">' + fmt(s.airTemp) + '<small>°C</small></div><div class="k">' + T.air + '</div></div>' +
       '<div class="mx"><div class="v">' + fmt(s.currentKmh) + '<small>km/h</small></div><div class="k">' + T.current + (s.currentDir != null ? ' ' + Math.round(s.currentDir) + '°' : '') + '</div></div>' +
     '</div>' +
-    '<div class="dsec"><div class="dsec-h"><span class="t"><span style="color:#ef4444">●</span> ' + T.aisTitle + ' <span style="font-weight:500;color:#5f8ca6;font-size:8px">' + s.vessels.length + ' ' + T.vesselsN + '</span></span><span class="s">' + (s.aisUpdated || (META.generatedAt || '').slice(11, 16) + 'Z') + '</span></div>' + vRows + '</div>' +
+    '<div class="dsec"><div class="dsec-h"><span class="t"><span style="color:#ef4444">●</span> ' + T.aisTitle + '</span><span class="s">' + s.vessels.length + ' ' + T.vesselsN + '</span></div>' + vRows + '</div>' +
     '<div class="dsec"><div class="dsec-h"><span class="t"><span style="color:#34d399">●</span> ' + T.speciesTitle + '</span><span class="s">' + T.totalRecords + ' ' + Number(s.speciesTotal || 0).toLocaleString() + ' ' + T.records + '</span></div>' + spRows + '</div>' +
-    '<div class="dsec"><div class="dsec-h"><span class="t">' + T.sourcesTitle + '</span><span class="s">' + T.traceable + '</span></div>' + sourceList(s) + '</div>';
+    '<div class="dsec"><details class="src-details"><summary>' + T.sourcesTitle + ' · ' + T.traceable + '</summary>' + sourceList(s) + '</details></div>';
 }
 
 /* ============================================================
@@ -726,12 +731,8 @@ async function refreshAIS() {
     list.sort((a, b) => (Number(b.suspicious) - Number(a.suspicious)) || (a.distKm - b.distKm));
     let cnt = 0; list.forEach(v => { if (v.suspicious) { cnt++; if (cnt > 2) v.suspicious = false; } });
     s.vessels = list.slice(0, 16); s.aisUpdated = new Date().toISOString().slice(11, 19) + 'Z';
-    (markers.vessels[s.id] || []).forEach(m => map.removeLayer(m)); markers.vessels[s.id] = [];
-    s.vessels.forEach(v => WRAP.forEach(off => {
-      const m = L.marker([v.lat, v.lng + off], { icon: vesselIcon(v), zIndexOffset: 350 }).addTo(map).on('click', () => selectStation(s.id, false));
-      m.bindTooltip('<b>' + esc(v.name || '—') + '</b><br>' + typeLabel(v.typeCode) + ' · ' + esc(v.flag || '?') + ' · ' + fmt(v.sog) + ' kn<br>MMSI ' + v.mmsi, { direction: 'top', offset: [0, -8], opacity: .96 });
-      markers.vessels[s.id].push(m);
-    }));
+    (markers.vessels[s.id] || []).forEach(m => vesselLayer.removeLayer(m)); markers.vessels[s.id] = [];
+    s.vessels.forEach(v => { const m = vesselMarker(s, v); markers.vessels[s.id].push(m); vesselLayer.addLayer(m); });
     refreshStationMarkers(s); refreshAll(); syncZoom();
     toast(T.refreshOk + ' ' + s.vessels.length + ' ' + T.vesselsN + '（' + s.aisUpdated + '）');
   } catch (e) { toast(T.refreshFail + '：' + e.message, true); }
@@ -770,7 +771,6 @@ function applyLang() {
   // update marker labels/icons language
   STATIONS.forEach(s => { refreshStationMarkers(s); });
   markers.fish.forEach(f => { f.mk.setIcon(fishIcon(f.st, f.heading)); });
-  markers.vessels && STATIONS.forEach(s => { (markers.vessels[s.id] || []).forEach(m => { const v = s.vessels[0]; }); });
   initClock();
   renderModal();
   refreshAll();
@@ -794,7 +794,7 @@ function bindUI() {
   document.getElementById('t-vessel').addEventListener('click', e => { const w = document.getElementById('map-wrap'); w.classList.toggle('hide-vessels'); e.currentTarget.classList.toggle('on', !w.classList.contains('hide-vessels')); });
   document.getElementById('t-reset').addEventListener('click', () => fitRegion(currentRegion, true));
   document.querySelectorAll('#mbar button').forEach(b => b.addEventListener('click', () => openMobile(b.dataset.panel)));
-  setInterval(tickFish, 180);
+  setInterval(tickFish, 520);
 }
 function openMobile(which) {
   const L_ = document.getElementById('left'), R_ = document.getElementById('right');
