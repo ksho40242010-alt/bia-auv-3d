@@ -535,8 +535,8 @@
       initPilotControls();
       syncTelemetryVisibility();
 
-      addLog(I18N[currentLang].logs.init1, 'text-emerald-300');
-      addLog(I18N[currentLang].logs.init2, 'text-cyan-300');
+      addLog('logs.init1', 'text-emerald-300');
+      addLog('logs.init2', 'text-cyan-300');
 
       window.addEventListener('resize', onWindowResize);
       animate();
@@ -2960,7 +2960,7 @@
     function triggerManualSonarPing() {
       manualPingBoost = 1.0;
       sonarPulseTime = 0;
-      addLog(I18N[currentLang].logs.ping, 'text-cyan-300');
+      addLog('logs.ping', 'text-cyan-300');
     }
 
     function togglePilotCameraMode() {
@@ -3052,6 +3052,7 @@
 
       document.getElementById('btn-pilot-cam').querySelector('span').textContent = pilotChaseCam ? t.pilotCamChase : t.pilotCamFree;
       updateModeUI(currentMode);
+      renderEventLog();
     }
 
     function toggleSceneLabels() {
@@ -3125,22 +3126,22 @@
 
       if (mode === 'patrol') {
         setCameraPreset('overview');
-        addLog(t.logs.patrol, 'text-cyan-300');
+        addLog('logs.patrol', 'text-cyan-300');
       } else if (mode === 'alert') {
         alertTimer = 0;
         boatGroup.position.set(-100, 0.2, 30);
         document.getElementById('alert-banner').classList.remove('hidden');
         setCameraPreset('rov');
-        addLog(t.logs.alert1, 'text-red-400');
-        addLog(t.logs.alert2, 'text-amber-300');
+        addLog('logs.alert1', 'text-red-400');
+        addLog('logs.alert2', 'text-amber-300');
       } else if (mode === 'swap') {
         swapTimer = 0;
         rovBattery = 18;
         setCameraPreset('buoy');
-        addLog(t.logs.swap, 'text-amber-300');
+        addLog('logs.swap', 'text-amber-300');
       } else if (mode === 'exploded') {
         setCameraPreset('rov_close');
-        addLog(t.logs.exploded, 'text-indigo-300');
+        addLog('logs.exploded', 'text-indigo-300');
       } else if (mode === 'pilot') {
         pilotChaseCam = true;
         rovVelocity.set(0, 0, 0);
@@ -3149,7 +3150,7 @@
           isTelemetryOpen = false;
           syncTelemetryVisibility();
         }
-        addLog(t.logs.pilot, 'text-emerald-300');
+        addLog('logs.pilot', 'text-emerald-300');
       }
     }
 
@@ -3201,14 +3202,32 @@
       syncTelemetryVisibility();
     }
 
-    function addLog(msg, colorClass = 'text-sky-200') {
+    const eventLogEntries = [];
+
+    function resolveLogText(key) {
+      const parts = String(key).split('.');
+      let node = I18N[currentLang];
+      for (const part of parts) node = node && node[part];
+      return typeof node === 'string' ? node : String(key);
+    }
+
+    function renderEventLog() {
       const log = document.getElementById('event-log');
+      if (!log) return;
+      log.innerHTML = '';
+      eventLogEntries.forEach(item => {
+        const entry = document.createElement('div');
+        entry.className = item.colorClass;
+        entry.innerHTML = `<span class="text-slate-500">[${item.ts}]</span> ${resolveLogText(item.key)}`;
+        log.appendChild(entry);
+      });
+    }
+
+    function addLog(key, colorClass = 'text-sky-200') {
       const ts = new Date().toTimeString().split(' ')[0];
-      const entry = document.createElement('div');
-      entry.className = colorClass;
-      entry.innerHTML = `<span class="text-slate-500">[${ts}]</span> ${msg}`;
-      log.prepend(entry);
-      if (log.children.length > 18) log.removeChild(log.lastChild);
+      eventLogEntries.unshift({ key, colorClass, ts });
+      if (eventLogEntries.length > 18) eventLogEntries.pop();
+      renderEventLog();
     }
 
     // =========================================================================
