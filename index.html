@@ -124,7 +124,6 @@
         <p data-i18n="subtitle" class="text-[10px] sm:text-[11px] text-sky-200/80 mt-0.5 truncate sm:whitespace-normal">
           勞校中學 · 三層智能海洋監測架構 (3–12 海里禁漁區 · 雙聲吶 AUV)
         </p>
-        <div id="station-chip" class="hidden mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-cyan-200 bg-cyan-500/15 border border-cyan-400/35 rounded-lg px-2 py-1 w-fit"></div>
       </div>
     </header>
 
@@ -135,9 +134,6 @@
         <button onclick="setLanguage('zh')" id="lang-zh" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-sky-500 text-white shadow transition touch-manipulation">中文</button>
         <button onclick="setLanguage('en')" id="lang-en" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-sky-200 hover:text-white transition touch-manipulation">EN</button>
       </div>
-
-      <!-- Region Dashboard Link -->
-      <a href="region.html" data-i18n="btnRegion" class="glass-panel rounded-xl px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-cyan-300 hover:text-white hover:border-sky-400 transition flex items-center gap-1 whitespace-nowrap touch-manipulation">區域總覽</a>
 
       <!-- Camera Presets -->
       <div class="glass-panel rounded-xl p-1 sm:p-1.5 flex items-center gap-0.5 sm:gap-1 shrink-0">
@@ -339,7 +335,6 @@
         camShore: '岸基終端',
         btnLabels: '3D 標籤',
         btnTelemetry: '遙測面板',
-        btnRegion: '區域總覽',
         echogramTitle: '雙聲吶即時聲紋圖',
         sonarFreq: '200 kHz · 前端+下端雙聲吶',
         echoFront: '前端聲吶 FRONT',
@@ -419,7 +414,6 @@
         camShore: 'Shore Center',
         btnLabels: '3D Labels',
         btnTelemetry: 'Telemetry',
-        btnRegion: 'Region View',
         echogramTitle: 'Dual-Sonar Live Echogram',
         sonarFreq: '200 kHz · Front + Bottom Sonar',
         echoFront: 'FRONT SONAR',
@@ -3586,24 +3580,6 @@
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     }
-  </script>
-  <script>
-    // station context passed from region.html
-    window.addEventListener('load', () => {
-      const q = new URLSearchParams(location.search);
-      const id = q.get('station');
-      if (!id) return;
-      const chip = document.getElementById('station-chip');
-      if (!chip) return;
-      const name = q.get('name') || '';
-      chip.appendChild(document.createTextNode('單站分析 · ' + id + (name ? ' ' + name : '')));
-      const a = document.createElement('a');
-      a.href = 'region.html';
-      a.textContent = '← 返回區域總圖';
-      a.style.cssText = 'margin-left:6px;text-decoration:underline;color:#a5f3fc';
-      chip.appendChild(a);
-      chip.classList.remove('hidden');
-    });
   </script>
 </body>
 </html>
