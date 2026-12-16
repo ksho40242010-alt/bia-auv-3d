@@ -124,6 +124,7 @@
         <p data-i18n="subtitle" class="text-[10px] sm:text-[11px] text-sky-200/80 mt-0.5 truncate sm:whitespace-normal">
           勞校中學 · 三層智能海洋監測架構 (3–12 海里禁漁區 · 雙聲吶 AUV)
         </p>
+        <div id="station-chip" class="hidden mt-1.5 flex items-center gap-1.5 text-[10px] font-semibold text-cyan-200 bg-cyan-500/15 border border-cyan-400/35 rounded-lg px-2 py-1 w-fit"></div>
       </div>
     </header>
 
@@ -3585,6 +3586,24 @@
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     }
+  </script>
+  <script>
+    // station context passed from region.html
+    window.addEventListener('load', () => {
+      const q = new URLSearchParams(location.search);
+      const id = q.get('station');
+      if (!id) return;
+      const chip = document.getElementById('station-chip');
+      if (!chip) return;
+      const name = q.get('name') || '';
+      chip.appendChild(document.createTextNode('單站分析 · ' + id + (name ? ' ' + name : '')));
+      const a = document.createElement('a');
+      a.href = 'region.html';
+      a.textContent = '← 返回區域總圖';
+      a.style.cssText = 'margin-left:6px;text-decoration:underline;color:#a5f3fc';
+      chip.appendChild(a);
+      chip.classList.remove('hidden');
+    });
   </script>
 </body>
 </html>

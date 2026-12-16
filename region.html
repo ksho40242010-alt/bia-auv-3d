@@ -892,7 +892,7 @@ function renderDetail() {
           <div class="src-v">站位傳感器模擬（水溫／鹽度／水深）</div>
           <div class="src-s">更新 ${hms(new Date(st.lastUpdate))} · 週期 2 s · 同步 UTC+8</div>
         </div>
-        <a class="src-link" href="index.html?station=${st.id}" target="_blank" rel="noopener">
+        <a class="src-link" href="index.html?station=${st.id}&name=${encodeURIComponent(st.name)}" target="_blank" rel="noopener">
           開啟單站分析頁 ↗
         </a>
         <div style="font-size:8.5px;color:#5f8ca6;text-align:center;margin-top:5px">單站頁的遙測面板與事件日誌可對照本頁數值</div>
