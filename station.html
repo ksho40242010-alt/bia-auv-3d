@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="icon" href="data:,">
-<title>單站分析場景 · 海洋監測</title>
+<title>OceanEye.louhau · 單站分析場景</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -219,7 +219,7 @@ if (variant === 0) {
     if (q('hud-yaw')) q('hud-yaw').textContent = ((state.yaw * 180 / Math.PI % 360 + 360) % 360).toFixed(0) + '°';
     if (q('hud-target')) q('hud-target').textContent = tgt.name;
     if (q('hud-heading')) q('hud-heading').textContent = TT('方向','Heading') + ' ' + ((state.yaw * 180 / Math.PI % 360 + 360) % 360).toFixed(0) + '° · ' + TT('距離','range') + ' ' + dist.toFixed(0) + ' m';
-    if (q('hud-sonar')) q('hud-sonar').textContent = TT('聲吶：主動脈衝 200 kHz · 目標鎖定','Sonar: active 200 kHz pulse · target lock');
+    if (q('hud-sonar')) q('hud-sonar').textContent = TT('聲吶：主動脈衝 18／38 kHz 雙頻 · 目標鎖定','Sonar: active 18/38 kHz dual-band pulse · target lock');
   };
   requestAnimationFrame(function () { window.initAUVChase(document.getElementById('auv3d'), st, lang); });
 } else if (variant === 2) {

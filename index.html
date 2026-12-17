@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>基於海底生物跟蹤及聲吶探測器之投放及應用系統 - 3D 互動展示</title>
+  <title>OceanEye.louhau ｜ 3D 互動展示</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Three.js & OrbitControls -->
@@ -122,7 +122,7 @@
           基於海底生物跟蹤及聲吶探測器之投放及應用系統
         </h1>
         <p data-i18n="subtitle" class="text-[10px] sm:text-[11px] text-sky-200/80 mt-0.5 truncate sm:whitespace-normal">
-          勞校中學 · 三層智能海洋監測架構 (3–12 海里禁漁區 · 雙聲吶 AUV)
+          OceanEye.louhau · 勞校中學 · 三層智能海洋監測架構 (12 海里以內禁漁區 · 雙聲吶 AUV)
         </p>
       </div>
     </header>
@@ -174,7 +174,7 @@
         <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-cyan-400"></span><span data-i18n="echogramTitle">雙聲吶即時聲紋圖</span>
         </span>
-        <span id="sonar-freq" data-i18n="sonarFreq" class="text-[10px] font-mono text-sky-400/80">200 kHz · 雙聲吶</span>
+        <span id="sonar-freq" data-i18n="sonarFreq" class="text-[10px] font-mono text-sky-400/80">18／38 kHz 雙頻 · 可升級 200 kHz</span>
       </div>
       <div class="relative rounded-lg overflow-hidden border border-sky-500/30 bg-[#010b19]">
         <canvas id="echogram-canvas" width="280" height="114" class="w-full h-[96px] sm:h-[110px] block"></canvas>
@@ -235,7 +235,7 @@
     <div class="bg-red-950/90 border border-red-500 text-red-100 px-3 py-2 sm:px-4 sm:py-2 rounded-xl shadow-lg alert-pulse flex items-center gap-2 sm:gap-2.5 backdrop-blur-md">
       <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping shrink-0"></span>
       <div data-i18n="alertBanner" class="text-[11px] sm:text-sm font-bold tracking-wide leading-snug">
-        警告：前端聲吶偵測到不明船隻闖入 3–12 海里禁漁區！已切換「實時人工接管追蹤」並 AES-256 加密回報岸基終端
+        警告：前端聲吶偵測到不明船隻闖入 12 海里以內禁漁區！已切換「實時人工接管追蹤」並 AES-256 加密回報岸基終端
       </div>
     </div>
   </div>
@@ -328,7 +328,7 @@
         sdg14: 'UN SDG 14 海洋保育',
         sdg9: 'SDG 9 創新基建',
         title: '基於海底生物跟蹤及聲吶探測器之投放及應用系統',
-        subtitle: '勞校中學 · 三層智能海洋監測架構 (3–12 海里禁漁區 · 雙聲吶 AUV)',
+        subtitle: 'OceanEye.louhau · 勞校中學 · 三層智能海洋監測架構 (12 海里以內禁漁區 · 雙聲吶 AUV)',
         camOverview: '全景架構',
         camRov: '追尾 AUV',
         camBuoy: '浮標換電站',
@@ -336,7 +336,7 @@
         btnLabels: '3D 標籤',
         btnTelemetry: '遙測面板',
         echogramTitle: '雙聲吶即時聲紋圖',
-        sonarFreq: '200 kHz · 前端+下端雙聲吶',
+        sonarFreq: '18／38 kHz 雙頻模擬（實際部署可升級 200 kHz）· 前+下雙聲吶',
         echoFront: '前端聲吶 FRONT',
         echoBottom: '下端聲吶 BOTTOM',
         echogramTag: 'CNN 分析中',
@@ -346,7 +346,7 @@
         labelMission: '任務狀態 (Mission & Link)',
         aiTitle: 'AI 聲紋辨識 (NMDC/NOAA)',
         logTitle: '系統事件日誌 (Event Log)',
-        alertBanner: '警告：前端聲吶偵測到不明船隻闖入 3–12 海里禁漁區！已切換「實時人工接管追蹤」並 AES-256 加密回報岸基終端',
+        alertBanner: '警告：前端聲吶偵測到不明船隻闖入 12 海里以內禁漁區！已切換「實時人工接管追蹤」並 AES-256 加密回報岸基終端',
         modePatrol: '自主巡航與雙聲吶辨識',
         modeAlert: '非法捕撈偵測與預警',
         modeSwap: '低電量自動換電續航',
@@ -381,7 +381,7 @@
           rov: '雙聲吶自主潛航器 (AUV)',
           buoy: '海面浮標換電站 (USV)',
           shore: '岸基海洋生態預警中心',
-          boundary: '3–12 海里領海禁漁區邊界',
+          boundary: '12 海里領海禁漁區邊界',
           boat: '可疑非法捕魚船隻'
         },
         callouts: [
@@ -393,21 +393,21 @@
         ],
         logs: {
           init1: '系統初始化完成：雙聲吶 AUV + 海面浮標換電站 + 岸基中心已連線',
-          init2: '前端與下端雙聲吶啟動 (200kHz)，載入 NMDC/NOAA 訓練 CNN 模型',
+          init2: '前端與下端雙聲吶啟動 (18／38 kHz 雙頻模擬)；實際部署可升級至 200 kHz，載入 NMDC/NOAA 訓練 CNN 模型',
           patrol: '切換至 [自主巡航] 模式：同步掃描中上層魚群與底棲生物',
-          alert1: '警報！前端聲吶偵測到不明船隻越過 3–12 海里禁漁區邊緣',
+          alert1: '警報！前端聲吶偵測到不明船隻越過 12 海里以內禁漁區邊緣',
           alert2: '觸發聲吶次作用：透過浮標發送 AES-256 加密預警封包至岸基終端',
           swap: 'AUV 電量低於 20%：自動上浮並泊入浮標換電站水下艙更換電池',
           exploded: '開啟 AUV 3D 結構拆解視圖：展示前端／下端雙聲吶與耐壓外殼',
           pilot: '進入 [手動駕駛 AUV] 模式：使用畫面按鈕或鍵盤探索海底生態與目標！',
-          ping: '發射高頻主動聲吶脈衝 (200kHz)，更新周圍 3D 聲紋圖特徵'
+          ping: '發射雙頻聲吶脈衝 (18／38 kHz)，更新周圍 3D 聲紋圖特徵'
         }
       },
       en: {
         sdg14: 'UN SDG 14 Life Below Water',
         sdg9: 'SDG 9 Innovation',
         title: 'Underwater Biota Tracking, Sonar Detection & AI System',
-        subtitle: 'Lou Hau High School · 3-Tier Marine Monitoring (3–12 nm · Dual-Sonar AUV)',
+        subtitle: 'OceanEye.louhau · Lou Hau High School · 3-Tier Marine Monitoring (≤12 nm · Dual-Sonar AUV)',
         camOverview: 'Overview',
         camRov: 'Chase AUV',
         camBuoy: 'Buoy Station',
@@ -415,7 +415,7 @@
         btnLabels: '3D Labels',
         btnTelemetry: 'Telemetry',
         echogramTitle: 'Dual-Sonar Live Echogram',
-        sonarFreq: '200 kHz · Front + Bottom Sonar',
+        sonarFreq: '18/38 kHz dual-band (simulated) · field upgrade: 200 kHz',
         echoFront: 'FRONT SONAR',
         echoBottom: 'BOTTOM SONAR',
         echogramTag: 'CNN Inference',
@@ -425,7 +425,7 @@
         labelMission: 'Mission & Encryption Link',
         aiTitle: 'AI Echogram Classification (NMDC/NOAA)',
         logTitle: 'System Event Log',
-        alertBanner: 'ALERT: Front sonar detected a suspicious trawler in 3–12 nm No-Fishing Zone! Switched to Manual Takeover & AES-256 Relay',
+        alertBanner: 'ALERT: Front sonar detected a suspicious trawler in ≤12 nm No-Fishing Zone! Switched to Manual Takeover & AES-256 Relay',
         modePatrol: 'Autonomous Cruise & AI Sonar',
         modeAlert: 'Illegal Fishing Detection & Alert',
         modeSwap: 'Low-Battery Auto Swapping',
@@ -460,7 +460,7 @@
           rov: 'Dual-Sonar AUV Detector',
           buoy: 'Surface Buoy Swap Station',
           shore: 'Shore Marine Warning Center',
-          boundary: '3–12 nm No-Fishing Boundary',
+          boundary: '12 nm No-Fishing Boundary',
           boat: 'Suspicious Fishing Vessel'
         },
         callouts: [
@@ -472,14 +472,14 @@
         ],
         logs: {
           init1: 'System online: Dual-Sonar AUV + Buoy Station + Shore Center linked',
-          init2: 'Front & Bottom Sonars active (200kHz); NMDC/NOAA CNN model loaded',
+          init2: 'Front & Bottom Sonars active (18/38 kHz dual-band, simulated); field units upgradeable to 200 kHz; NMDC/NOAA CNN model loaded',
           patrol: 'Mode [Autonomous Patrol]: Front & Bottom sonars scanning biota',
-          alert1: 'ALERT! Front sonar detected suspicious trawler crossing 3–12 nm line',
+          alert1: 'ALERT! Front sonar detected suspicious trawler crossing 12 nm line',
           alert2: 'Secondary sonar triggered: AES-256 encrypted alert relayed to Shore',
           swap: 'Battery < 20%: AUV ascending to dock at Surface Buoy Station',
           exploded: 'Exploded View active: Inspecting Front/Bottom Sonars & hull',
           pilot: 'Entered [Manual Pilot Mode]: Use touch pads or WASD/Arrows to explore!',
-          ping: 'Emitted high-frequency active sonar pulse (200kHz)'
+          ping: 'Emitted dual-band sonar pulse (18/38 kHz)'
         }
       }
     };
@@ -874,7 +874,7 @@
     }
 
     // =========================================================================
-    // 4. OCEAN SURFACE, GOD RAYS, SEABED & 3-12 NM BOUNDARY
+    // 4. OCEAN SURFACE, GOD RAYS, SEABED & 12 NM BOUNDARY
     // =========================================================================
     function initEnvironment() {
       // Ocean surface: glossy water with scrolling procedural normal map
@@ -955,7 +955,7 @@
         scene.add(rk);
       }
 
-      // 3-12 nm boundary line + markers
+      // 12 nm boundary line + markers
       const linePts = [new THREE.Vector3(-88, 0.25, BOUNDARY_Z), new THREE.Vector3(24, 0.25, BOUNDARY_Z)];
       const boundaryGeo = new THREE.BufferGeometry().setFromPoints(linePts);
       const boundaryMat = new THREE.LineDashedMaterial({ color: 0xf5b23e, dashSize: 2.4, gapSize: 1.2, transparent: true, opacity: 0.85 });
