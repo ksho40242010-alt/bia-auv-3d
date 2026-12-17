@@ -1,4 +1,4 @@
-# OceanEye.louhau · 3D 互動展示與區域總控
+# OceanEye.louhau.net · 3D 互動展示與區域總控
 
 一個可以用滑鼠／觸控操作的 3D 海底監測系統展示頁：雙聲吶 AUV、海面浮標換電站、小島岸基預警中心，加上一整個海底生態。
 
@@ -6,7 +6,7 @@
 
 ## 線上觀看
 
-- GitHub Pages：https://ksho40242010-alt.github.io/bia-auv-3d/（顯示名稱：OceanEye.louhau）
+- GitHub Pages：https://ksho40242010-alt.github.io/bia-auv-3d/（顯示名稱：OceanEye.louhau.net）
 - 本機：直接 double-click `index.html`（需要連網載入 Three.js CDN）
 
 ## 五個展示模式
