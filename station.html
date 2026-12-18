@@ -142,6 +142,7 @@ if (!st) { document.getElementById('stage').innerHTML = '<p style="padding:30px"
 
 document.getElementById('hdr').innerHTML =
   '<a class="back" href="region.html">← ' + TT('區域總圖','Regional Map') + '</a>' +
+  '<a class="back" href="index.html">◈ ' + TT('3D 系統','3D System') + '</a>' +
   '<div style="min-width:0"><div class="ttl">' + dispName(st) + (lang === 'en' ? '' : ' · <span style="color:#8fc4df;font-weight:500">' + shortName(st) + '</span>') + '</div>' +
   '<div class="sub">NDBC ' + st.ndbc + ' · ' + f(st.lat, 2) + '°, ' + f(st.lng, 2) + '° · ' + TT('場景','Scene') + ' ' + (variant + 1) + ' / 4 · ' + sceneNames[variant] + '</div></div>' +
   '<span class="pill ' + (suspCount() ? 'red' : 'ok') + '">' + (suspCount() ? '⚠ ' + TT('疑似異常','Suspicious') + ' ' + suspCount() : '● ' + TT('正常','Normal')) + '</span>' +

@@ -129,6 +129,12 @@
 
     <!-- Camera Presets, Language Switcher & Panel Toggles -->
     <div class="w-full md:w-auto flex items-center justify-between md:justify-end gap-1 sm:gap-1.5 pointer-events-auto overflow-x-auto no-scrollbar">
+      <!-- Regional Overview Link -->
+      <a href="region.html" class="glass-panel rounded-xl px-2 sm:px-2.5 py-1.5 sm:py-2 flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-bold text-emerald-300 hover:text-white hover:border-emerald-400 transition shrink-0 touch-manipulation" title="Regional Map">
+        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-opacity=".5"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+        <span data-i18n="navRegion">區域總覽</span>
+      </a>
+
       <!-- Bilingual Toggle -->
       <div class="glass-panel rounded-xl p-1 flex items-center gap-0.5 border-sky-400/40 shrink-0">
         <button onclick="setLanguage('zh')" id="lang-zh" class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-sky-500 text-white shadow transition touch-manipulation">中文</button>
@@ -333,6 +339,7 @@
         camRov: '追尾 AUV',
         camBuoy: '浮標換電站',
         camShore: '岸基終端',
+        navRegion: '區域總覽',
         btnLabels: '3D 標籤',
         btnTelemetry: '遙測面板',
         echogramTitle: '雙聲吶即時聲紋圖',
@@ -412,6 +419,7 @@
         camRov: 'Chase AUV',
         camBuoy: 'Buoy Station',
         camShore: 'Shore Center',
+        navRegion: 'Regional Map',
         btnLabels: '3D Labels',
         btnTelemetry: 'Telemetry',
         echogramTitle: 'Dual-Sonar Live Echogram',
